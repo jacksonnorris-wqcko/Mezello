@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.1** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.2** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -54,3 +54,6 @@ Export a JSON backup from Settings → Your data before clearing browser data or
 ## Release
 
 **0.0.1 — Foundation build.** This release is a useful, testable single-device application. Cloud accounts, household sharing, live supermarket prices, direct cart integrations and nutrition data are future milestones, not included features.
+## Version 0.0.2 reliability updates
+
+This release keeps the existing on-device data key so existing 0.0.1 plans and pantry entries remain in place. Backup restore validates the file and asks before replacing current data. Pantry deductions now convert between g/kg and ml/L. The app shows online/offline and local-save status, and the deployment stamps each app-shell build so changed JavaScript and stylesheets are fetched as a new release.

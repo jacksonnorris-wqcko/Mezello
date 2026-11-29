@@ -19,8 +19,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Stamp service worker for automatic updates
-        run: sed -i "s/__BUILD_ID__/${GITHUB_SHA}/g" sw.js
+      - name: Stamp this deployment into the app shell and service worker
+        run: |
+          sed -i "s/__BUILD_ID__/${GITHUB_SHA}/g" sw.js index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site

@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.0.1', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.0.2', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths','Aldi','IGA','Other'];
 const categories=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Frozen','Other'];
@@ -38,9 +38,37 @@ function freshState(){
  plan[start+'|Dinner']='creamy-chicken-pasta';plan[addDays(start,1)+'|Dinner']='beef-tacos';plan[addDays(start,3)+'|Dinner']='lemon-herb-chicken';plan[addDays(start,5)+'|Dinner']='coconut-vegetable-curry';plan[addDays(start,6)+'|Dinner']='salmon-rice-bowls';
  return {version:VERSION,weekStart:start,plan:plan,household:{adults:2,children:1},supermarket:'',budgetEnabled:false,budget:'',pantry:[{id:'p1',name:'Olive oil',qty:350,unit:'ml',category:'Pantry',expiry:''},{id:'p2',name:'Garlic',qty:2,unit:'each',category:'Produce',expiry:''},{id:'p3',name:'Rice',qty:250,unit:'g',category:'Pantry',expiry:''},{id:'p4',name:'Parmesan',qty:40,unit:'g',category:'Dairy & Eggs',expiry:''}],manualItems:[],checked:{},favorites:[]};
 }
-function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();const s=JSON.parse(raw);return s&&s.plan&&s.pantry?{...freshState(),...s,household:{...freshState().household,...s.household}}:freshState();}catch(e){return freshState();}}
-let state=loadState(),view='home',activeDate=state.weekStart,recipeFilter='All',searchQuery='',toastTimer=null;
-function save(){state.version=VERSION;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){showToast('Storage is full. Export a backup in Settings.');}}
+let storageState='ready',loadWarning='';
+function clampCount(value,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(20,Math.floor(n))):fallback;}
+function normalizeState(candidate){
+ if(!candidate||typeof candidate!=='object'||Array.isArray(candidate)||!candidate.plan||typeof candidate.plan!=='object'||Array.isArray(candidate.plan)||!Array.isArray(candidate.pantry)||!candidate.household||typeof candidate.household!=='object')throw new Error('Invalid backup structure');
+ const base=freshState(),plan={};
+ Object.entries(candidate.plan).forEach(([key,id])=>{if(/^\d{4}-\d{2}-\d{2}\|(Breakfast|Lunch|Dinner)$/.test(key)&&typeof id==='string'&&id)plan[key]=id;});
+ const pantry=candidate.pantry.map((item,index)=>{
+  if(!item||typeof item!=='object'||typeof item.name!=='string'||!item.name.trim()||!Number.isFinite(Number(item.qty))||Number(item.qty)<0||typeof item.unit!=='string')throw new Error('Invalid pantry item');
+  return {id:String(item.id||('p-import-'+index)),name:item.name.trim(),qty:Number(item.qty),unit:item.unit,category:categories.includes(item.category)?item.category:'Other',expiry:typeof item.expiry==='string'?item.expiry:''};
+ });
+ const manualItems=(Array.isArray(candidate.manualItems)?candidate.manualItems:[]).map((item,index)=>{
+  if(!item||typeof item!=='object'||typeof item.name!=='string'||!item.name.trim()||!Number.isFinite(Number(item.qty))||Number(item.qty)<=0||typeof item.unit!=='string')throw new Error('Invalid shopping item');
+  const id=String(item.id||('m-import-'+index));
+  return {key:String(item.key||('manual-'+id)),id,name:item.name.trim(),qty:Number(item.qty),unit:item.unit,category:categories.includes(item.category)?item.category:'Other'};
+ });
+ const adults=clampCount(candidate.household.adults,base.household.adults),children=clampCount(candidate.household.children,base.household.children);
+ const checked=candidate.checked&&typeof candidate.checked==='object'&&!Array.isArray(candidate.checked)?Object.fromEntries(Object.entries(candidate.checked).filter(([key,value])=>typeof key==='string'&&typeof value==='boolean')):{};
+ return {...base,...candidate,version:VERSION,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
+}
+function loadState(){
+ try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();return normalizeState(JSON.parse(raw));}
+ catch(error){storageState='error';loadWarning='Mezello could not read its saved data. Restore a recent backup from Settings before making changes.';return freshState();}
+}
+let state=loadState(),view='home',activeDate=state.weekStart,recipeFilter='All',searchQuery='',toastTimer=null,returnFocus=null;
+function save(){
+ state.version=VERSION;
+ if(loadWarning){storageState='error';showToast('Saved data needs attention. Restore a backup before changing it.');updateConnectionStatus();return;}
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storageState='ready';}
+ catch(error){storageState='error';showToast('This device could not save your changes. Export a backup from Settings.');}
+ updateConnectionStatus();
+}
 function servings(){return Math.max(1,Number(state.household.adults||0)+Number(state.household.children||0));}
 function recipeById(id){return recipes.find(r=>r.id===id);}
 function getMeals(){const out=[];weekDates(state.weekStart).forEach(d=>['Breakfast','Lunch','Dinner'].forEach(t=>{const id=state.plan[d+'|'+t];if(id&&recipeById(id))out.push({date:d,type:t,recipe:recipeById(id)});}));return out;}
@@ -61,7 +89,7 @@ settings:'<circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1a8 8 0 0 1-2
 };
 function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[name]||icons.plus)+'</svg>';}
 function showToast(msg){toastRoot.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastRoot.innerHTML='',2600);}
-function syncTabs(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));}
+function syncTabs(){document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.view===view;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 function setView(next){view=next;modalRoot.innerHTML='';render();window.scrollTo({top:0,behavior:'smooth'});}
 function render(){
  syncTabs();
@@ -71,6 +99,7 @@ function render(){
  else if(view==='shop')app.innerHTML=renderShop();
  else if(view==='pantry')app.innerHTML=renderPantry();
  else app.innerHTML=renderSettings();
+ updateConnectionStatus();
 }
 function mealRow(m){return '<button class="meal-row" style="width:100%;border-left:0;border-right:0;border-top:0;background:transparent;text-align:left" data-recipe="'+m.recipe.id+'">'+image(m.recipe.image,m.recipe.name,'meal-thumb')+'<span><span class="meal-type">'+weekday(m.date,true)+' · '+m.type+'</span><h3>'+esc(m.recipe.name)+'</h3><span class="meal-meta">'+m.recipe.time+' min <span>·</span>'+m.recipe.level+'</span></span><span class="row-arrow">›</span></button>';}
 function renderHome(){
@@ -93,7 +122,10 @@ function renderPlan(){
  '<div class="notice"><span>✦</span><span>Your shopping list updates when you add or remove meals. Ingredient quantities are scaled to your household in Settings.</span></div><button class="primary-btn btn-full" data-view="shop">View this week’s shopping list '+icon('cart')+'</button>';
 }
 function filteredRecipes(){return recipes.filter(r=>(recipeFilter==='All'||r.tags.includes(recipeFilter))&&(!searchQuery||(r.name+' '+r.desc+' '+r.ingredients.map(i=>i[0]).join(' ')).toLowerCase().includes(searchQuery.toLowerCase())));}
-function renderRecipeGrid(list){if(!list.length)return '<div class="recipe-grid-empty">No recipes match that search. Try another ingredient or filter.</div>';return list.map(r=>'<div class="recipe-card" data-recipe="'+r.id+'"><div class="recipe-photo">'+image(r.image,r.name)+'<span class="recipe-badge">'+r.time+' min</span><button class="recipe-fav" data-action="favorite" data-id="'+r.id+'" aria-label="Save '+esc(r.name)+'">'+(state.favorites.includes(r.id)?'♥':'♡')+'</button></div><h3>'+esc(r.name)+'</h3><p>'+r.level+' · '+r.tags.slice(0,2).join(' · ')+'</p></div>').join('');}
+function renderRecipeGrid(list){
+ if(!list.length)return '<div class="recipe-grid-empty">No recipes match that search. Try another ingredient or filter.</div>';
+ return list.map(r=>'<article class="recipe-card"><button class="recipe-open" type="button" data-recipe="'+r.id+'" aria-label="Open recipe '+esc(r.name)+'"><div class="recipe-photo">'+image(r.image,r.name)+'<span class="recipe-badge">'+r.time+' min</span></div><h3>'+esc(r.name)+'</h3><p>'+r.level+' · '+r.tags.slice(0,2).join(' · ')+'</p></button><button class="recipe-fav" data-action="favorite" data-id="'+r.id+'" aria-label="'+(state.favorites.includes(r.id)?'Remove '+esc(r.name)+' from':'Save')+' favourites">'+(state.favorites.includes(r.id)?'♥':'♡')+'</button></article>').join('');
+}
 function renderRecipes(){const list=filteredRecipes();return '<div class="page-title-row"><div><p class="eyebrow">A GOOD IDEA FOR TONIGHT</p><h1>Discover recipes</h1><p class="subtle">Keep the favourites. Try something new.</p></div><button class="icon-button" data-view="settings" aria-label="Preferences">'+icon('settings')+'</button></div>'+
  '<div class="search-wrap">'+icon('search')+'<input id="recipe-search" type="search" autocomplete="off" placeholder="Search meals or ingredients" value="'+esc(searchQuery)+'" aria-label="Search recipes"></div>'+
  '<div class="filter-row">'+['All','Quick','Family','Vegetarian','One pan','Budget'].map(f=>'<button class="filter-chip '+(recipeFilter===f?'active':'')+'" data-action="filter-recipes" data-filter="'+f+'">'+f+'</button>').join('')+'</div>'+
@@ -101,8 +133,20 @@ function renderRecipes(){const list=filteredRecipes();return '<div class="page-t
 function qtyText(q,unit){let n=Math.round(q*10)/10;if(unit==='g'&&n>=1000){n=Math.round(n/100)/10;unit='kg';}if(unit==='ml'&&n>=1000){n=Math.round(n/100)/10;unit='L';}return (Number.isInteger(n)?String(n):String(n).replace(/\.0$/,''))+' '+unit;}
 function shoppingItems(){
  const need={};weekDates(state.weekStart).forEach(d=>['Breakfast','Lunch','Dinner'].forEach(type=>{const r=recipeById(state.plan[d+'|'+type]);if(!r)return;const scale=servings()/r.serves;r.ingredients.forEach(it=>{const name=it[0],unit=it[2],key=name.toLowerCase()+'|'+unit;if(!need[key])need[key]={key:key,name:name,qty:0,unit:unit,category:it[3]};need[key].qty+=it[1]*scale;});}));
- const pantry={};state.pantry.forEach(p=>{const key=p.name.toLowerCase()+'|'+p.unit;pantry[key]=(pantry[key]||0)+Number(p.qty||0);});
- const list=Object.values(need).map(i=>{const have=pantry[i.key]||0;return {...i,available:have,remaining:Math.max(0,i.qty-have),covered:have>=i.qty};}).filter(i=>!i.covered);
+ function convertQuantity(quantity,fromUnit,toUnit){
+  if(fromUnit===toUnit)return Number(quantity);
+  const factors={g:1,kg:1000,ml:1,L:1000};
+  if(factors[fromUnit]&&factors[toUnit])return Number(quantity)*factors[fromUnit]/factors[toUnit];
+  return null;
+ }
+ const list=Object.values(need).map(i=>{
+  const have=state.pantry.reduce((sum,p)=>{
+   if(String(p.name).trim().toLowerCase()!==i.name.toLowerCase())return sum;
+   const converted=convertQuantity(p.qty,p.unit,i.unit);
+   return converted===null?sum:sum+converted;
+  },0);
+  return {...i,available:have,remaining:Math.max(0,i.qty-have),covered:have>=i.qty};
+ }).filter(i=>!i.covered);
  state.manualItems.forEach(i=>list.push({...i,remaining:i.qty,manual:true}));
  return list.sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category)||a.name.localeCompare(b.name));
 }
@@ -128,14 +172,20 @@ function renderPantry(){
 }
 function renderSettings(){
  return '<div class="page-title-row"><div><p class="eyebrow">MAKE MEZELLO YOURS</p><h1>Settings</h1><p class="subtle">A few details help plan the right amount.</p></div></div>'+
+ '<section class="settings-block"><p class="eyebrow">DEVICE STATUS</p><h3>'+(navigator.onLine?'You’re online':'You’re offline')+'</h3><p class="subtle">Meal plans, pantry items and preferences are stored on this iPhone. You can keep using Mezello offline after the app has loaded once while connected.</p><p class="settings-footnote">'+(storageState==='error'?'Mezello cannot currently confirm that changes are being saved. Export or restore a backup before clearing browser data.':'Your latest changes are saved on this device. Cloud sync is not enabled in this release.')+'</p></section>'+
  '<section class="settings-block"><p class="eyebrow">YOUR HOUSEHOLD</p><h3>Who are we cooking for?</h3><div class="field-row"><label for="adults">Adults</label><input id="adults" type="number" min="0" max="20" step="1" value="'+Number(state.household.adults)+'"></div><div class="field-row"><label for="children">Children</label><input id="children" type="number" min="0" max="20" step="1" value="'+Number(state.household.children)+'"></div><p class="settings-footnote">Recipe quantities are scaled to '+servings()+' total servings. Adjust these numbers whenever plans change.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">GROCERY BUDGET</p><h3>Keep it flexible.</h3><div class="toggle-row"><label for="budget-enabled">Set an optional weekly target</label><input id="budget-enabled" type="checkbox" '+(state.budgetEnabled?'checked':'')+'></div><div class="field-row"><label for="budget-value">Weekly target (AUD)</label><input id="budget-value" type="number" min="0" step="5" placeholder="No limit" value="'+esc(state.budget||'')+'" '+(state.budgetEnabled?'':'disabled')+'></div><p class="settings-footnote">Live supermarket pricing is not connected in this first release, so Mezello will not invent a basket total.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">SHOPPING PREFERENCE</p><h3>Choose each week.</h3><div class="field-row"><label for="default-store">Preferred supermarket</label><select id="default-store"><option value="">Choose manually</option>'+stores.map(s=>'<option value="'+s+'" '+(state.supermarket===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div><p class="settings-footnote">Change the store any time from the Shopping List screen.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">YOUR DATA</p><h3>Saved on this device</h3><p class="subtle">Meal plans, pantry data and preferences live in this browser. Cloud accounts and cross-device syncing are not enabled yet.</p><div class="inline-actions"><button class="secondary-btn btn-small" data-action="export-data">Export backup</button><button class="quiet-btn btn-small" data-action="import-data">Import backup</button><input type="file" id="import-file" accept="application/json" hidden></div></section>'+
  '<section class="settings-block"><p class="eyebrow">ABOUT MEZELLO</p><h3>Plan · Cook · Shop</h3><p class="settings-footnote">A calmer way to organise meals and groceries. Built mobile-first for iPhone.</p><p class="settings-footnote">MEZELLO · VERSION '+VERSION+'</p></section>';
 }
-function modalTop(title){return '<div class="sheet-handle"></div><div class="modal-top"><h2>'+title+'</h2><button class="close-btn" data-action="close-modal" aria-label="Close">×</button></div>';}
-function openModal(body){modalRoot.innerHTML='<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-sheet" role="dialog" aria-modal="true">'+body+'</section></div>';}
+function modalTop(title){return '<div class="sheet-handle"></div><div class="modal-top"><h2 id="modal-title">'+title+'</h2><button class="close-btn" data-action="close-modal" aria-label="Close">×</button></div>';}
+function openModal(body){
+ returnFocus=document.activeElement;
+ modalRoot.innerHTML='<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">'+body+'</section></div>';
+ const first=modalRoot.querySelector('input:not([type="file"]):not([hidden]),select,button[type="submit"]');
+ if(first)setTimeout(()=>first.focus({preventScroll:true}),0);
+}
 function openMealModal(date,type,recipeId){
  const d=date||activeDate,t=type||'Dinner';
  openModal(modalTop('Add a meal')+'<p class="subtle">Choose a recipe and where it belongs in your week.</p><form id="meal-form"><div class="form-field"><label for="meal-recipe">Recipe</label><select id="meal-recipe" name="recipe" required>'+recipes.map(r=>'<option value="'+r.id+'" '+(recipeId===r.id?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></div><div class="form-field"><label for="meal-date">Day</label><select id="meal-date" name="date">'+weekDates(state.weekStart).map(day=>'<option value="'+day+'" '+(d===day?'selected':'')+'>'+longDate(day)+'</option>').join('')+'</select></div><div class="form-field"><label for="meal-type">Meal</label><select id="meal-type" name="type">'+['Breakfast','Lunch','Dinner'].map(x=>'<option '+(t===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Add to meal plan</button></form>');
@@ -150,17 +200,46 @@ function openRecipe(id){
  const r=recipeById(id);if(!r)return;const factor=servings()/r.serves;
  openModal(modalTop('Recipe')+image(r.image,r.name,'recipe-detail-photo')+'<h1 class="recipe-detail-title">'+esc(r.name)+'</h1><p class="subtle">'+esc(r.desc)+'</p><div class="detail-stats"><span class="detail-stat">◷ '+r.time+' min</span><span class="detail-stat">✦ '+r.level+'</span><span class="detail-stat">♧ Serves '+servings()+'</span></div><div class="section-head"><div><p class="eyebrow">WHAT YOU’LL NEED</p><h2 style="font-size:21px">Ingredients</h2></div><span class="subtle">Scaled for '+servings()+'</span></div>'+r.ingredients.map(i=>'<div class="ingredient-line"><span>'+esc(i[0])+'</span><span>'+qtyText(i[1]*factor,i[2])+'</span></div>').join('')+'<div class="section-head"><div><p class="eyebrow">LET’S GET COOKING</p><h2 style="font-size:21px">Method</h2></div></div>'+r.steps.map((s,i)=>'<div class="method-step"><b>'+(i+1)+'</b><span>'+esc(s)+'</span></div>').join('')+'<div class="inline-actions" style="margin-top:18px"><button class="primary-btn" style="flex:1" data-action="add-recipe-to-plan" data-id="'+r.id+'">Add to meal plan</button><button class="secondary-btn" data-action="favorite" data-id="'+r.id+'">'+(state.favorites.includes(r.id)?'♥ Saved':'♡ Save')+'</button></div>');
 }
-function closeModal(){modalRoot.innerHTML='';}
+function closeModal(){
+ modalRoot.innerHTML='';
+ if(returnFocus&&typeof returnFocus.focus==='function')returnFocus.focus({preventScroll:true});
+ returnFocus=null;
+}
 function submitMeal(form){const d=new FormData(form),date=d.get('date'),type=d.get('type');state.plan[date+'|'+type]=d.get('recipe');activeDate=date;save();closeModal();render();showToast('Added to your meal plan.');}
 function submitPantry(form){const d=new FormData(form),name=String(d.get('name')).trim();if(!name)return;state.pantry.push({id:'p'+Date.now(),name:name,qty:Number(d.get('qty')),unit:d.get('unit'),category:d.get('category'),expiry:d.get('expiry')||''});save();closeModal();render();showToast('Pantry updated.');}
 function submitShop(form){const d=new FormData(form),name=String(d.get('name')).trim();if(!name)return;const id='m'+Date.now();state.manualItems.push({key:'manual-'+id,id:id,name:name,qty:Number(d.get('qty')),unit:d.get('unit'),category:d.get('category')});save();closeModal();render();showToast('Added to your shopping list.');}
 function copyShoppingList(){
- const list=shoppingItems(),groups={};list.forEach(i=>{if(!groups[i.category])groups[i.category]=[];groups[i.category].push('- '+i.name+' — '+qtyText(i.remaining,i.unit));});
+ const list=shoppingItems(),groups={};
+ list.forEach(i=>{if(!groups[i.category])groups[i.category]=[];groups[i.category].push('- '+i.name+' — '+qtyText(i.remaining,i.unit));});
  const text='MEZELLO SHOPPING LIST'+(state.supermarket?' · '+state.supermarket:'')+'\n'+categories.filter(c=>groups[c]).map(c=>c.toUpperCase()+'\n'+groups[c].join('\n')).join('\n\n');
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>showToast('Shopping list copied.')).catch(()=>showToast('Copy is unavailable in this browser.'));else showToast('Copy is unavailable in this browser.');
+ const fallback=()=>{
+  const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+  let copied=false;try{copied=document.execCommand('copy');}catch(error){}field.remove();showToast(copied?'Shopping list copied.':'Copy is unavailable in this browser.');
+ };
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>showToast('Shopping list copied.')).catch(fallback);else fallback();
 }
-function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mezello-backup-'+dateKey(new Date())+'.json';a.click();URL.revokeObjectURL(url);showToast('Backup exported.');}
-function importData(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const next=JSON.parse(reader.result);if(!next.plan||!next.pantry||!next.household)throw new Error('Invalid backup');state=next;save();render();showToast('Backup restored.');}catch(e){showToast('That backup file could not be read.');}};reader.readAsText(file);}
+function exportData(){
+ const payload={...state,version:VERSION,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='mezello-backup-'+dateKey(new Date())+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ showToast('Backup exported. Check your Files app or Downloads.');
+}
+function importData(file){
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const next=normalizeState(JSON.parse(reader.result));
+   if(!window.confirm('Restore this backup? It will replace the meal plan, pantry and preferences currently saved on this iPhone.'))return;
+   state=next;loadWarning='';save();activeDate=state.weekStart;render();showToast(storageState==='ready'?'Backup restored.':'Backup loaded, but this device could not save it.');
+  }catch(error){showToast('That backup is invalid or incomplete. Your current data has not been changed.');}
+ };
+ reader.onerror=()=>showToast('The backup file could not be opened.');
+ reader.readAsText(file);
+}
 function handleClick(e){
  const vb=e.target.closest('[data-view]');if(vb){setView(vb.dataset.view);return;}
  const rb=e.target.closest('[data-recipe]');if(rb&&!e.target.closest('[data-action]')){openRecipe(rb.dataset.recipe);return;}
@@ -194,6 +273,35 @@ document.addEventListener('change',e=>{
  if(e.target.id==='default-store'){state.supermarket=e.target.value;save();showToast('Shopping preference saved.');}
  if(e.target.id==='import-file'){importData(e.target.files[0]);e.target.value='';}
 });
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__mezelloReloaded){window.__mezelloReloaded=true;window.location.reload();}});});}
+function updateConnectionStatus(){
+ const el=document.getElementById('connection-status');if(!el)return;
+ const offline=!navigator.onLine,failed=storageState==='error';
+ el.classList.toggle('offline',offline);el.classList.toggle('problem',failed);
+ el.textContent=failed?'Not saving':offline?'Offline':'Online';
+ el.setAttribute('aria-label',failed?'Local save problem':offline?'Offline mode':'Online');
+ el.title=failed?'Check Settings and make a backup.':offline?'Your saved data remains available on this device.':'Connected. Changes are saved locally.';
+}
+window.addEventListener('online',()=>{updateConnectionStatus();showToast('You’re back online.');});
+window.addEventListener('offline',()=>{updateConnectionStatus();showToast('Offline mode. Your saved data remains on this iPhone.');});
+document.addEventListener('keydown',e=>{
+ const dialog=modalRoot.querySelector('[role="dialog"]');if(!dialog)return;
+ if(e.key==='Escape'){e.preventDefault();closeModal();return;}
+ if(e.key==='Tab'){
+  const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="file"]),select:not([disabled]),textarea:not([disabled])')];
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(!window.__mezelloReloaded){window.__mezelloReloaded=true;window.location.reload();}
+  });
+ });
+}
 render();
+if(loadWarning)showToast(loadWarning);
 })();
