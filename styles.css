@@ -83,3 +83,18 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .planner-household{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:12px 13px;border-radius:12px;background:#efecdf;color:var(--muted);font-size:11px}
 .planner-household strong{color:var(--deep);font-size:14px}
 @media(min-width:420px){.budget-plan-card:not(.compact){grid-template-columns:1fr auto;align-items:center}.budget-plan-card:not(.compact) small{grid-column:1/-1}.budget-plan-card:not(.compact) .primary-btn{width:auto;white-space:nowrap}}
+
+/* 0.0.7 — keep the generated meal plan and shopping list visibly connected */
+.plan-sync-card{display:grid;gap:10px;margin:14px 0 16px;padding:15px;border:1px solid rgba(62,75,50,.13);border-radius:17px;background:#f0ecdf}
+.plan-sync-card h2{font-size:21px;margin:0 0 6px}
+.plan-sync-card .sync-meta{font-size:11px;font-weight:700;color:var(--olive);margin:0 0 5px}
+.plan-sync-card .sync-note{font-size:11px;line-height:1.45;color:var(--muted);margin:0}
+.plan-sync-card .secondary-btn{width:100%}
+.plan-shop-cta{display:grid;gap:10px;margin:16px 0 5px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#f2eddf}
+.plan-shop-cta strong,.plan-shop-cta small{display:block}
+.plan-shop-cta strong{font-family:var(--serif);font-size:18px;color:var(--deep)}
+.plan-shop-cta small{font-size:11px;color:var(--muted);margin-top:3px}
+.plan-shop-cta .primary-btn{width:100%}
+.slot-actions{display:flex;align-items:center;gap:6px}
+.slot-card .btn-small{min-height:37px;padding:0 10px}
+@media(min-width:420px){.plan-shop-cta{grid-template-columns:1fr auto;align-items:center}.plan-shop-cta .primary-btn{width:auto;white-space:nowrap}}

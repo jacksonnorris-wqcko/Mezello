@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.0.6', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.0.7', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths','Aldi','IGA','Other'];
 const categories=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Frozen','Other'];
@@ -23,6 +23,13 @@ const recipes=[
 {id:'tomato-gnocchi',name:'Crispy tomato gnocchi',desc:'Pan-crisped gnocchi with cherry tomatoes, basil and parmesan.',time:20,level:'Easy',serves:3,tags:['Quick','Vegetarian'],image:photos.gnocchi,ingredients:[['Potato gnocchi',500,'g','Pantry'],['Cherry tomatoes',250,'g','Produce'],['Garlic',2,'each','Produce'],['Baby spinach',60,'g','Produce'],['Parmesan',50,'g','Dairy & Eggs'],['Olive oil',1,'tbsp','Pantry'],['Basil',1,'bunch','Produce']],steps:['Pat the gnocchi dry. Heat olive oil in a wide pan and cook gnocchi until golden on both sides.','Add tomatoes and cook until they begin to burst. Stir through garlic.','Fold in spinach until wilted, then finish with parmesan and torn basil.','Taste, season and serve straight from the pan.']},
 {id:'greek-yoghurt-bowl',name:'Greek yoghurt breakfast bowl',desc:'Creamy yoghurt with berries, toasted oats and a little honey.',time:5,level:'Easy',serves:2,tags:['Quick','Vegetarian'],image:photos.salad,ingredients:[['Greek yoghurt',300,'g','Dairy & Eggs'],['Rolled oats',60,'g','Pantry'],['Blueberries',100,'g','Produce'],['Honey',15,'ml','Pantry'],['Banana',1,'each','Produce']],steps:['Spoon yoghurt into bowls.','Top with berries, sliced banana and rolled oats.','Finish with honey and serve.']},
 {id:'tomato-lentil-soup',name:'Tomato and lentil soup',desc:'A hearty pantry-friendly soup with tomatoes, lentils and herbs.',time:30,level:'Easy',serves:4,tags:['Vegetarian','Budget'],image:photos.soup,ingredients:[['Brown lentils',250,'g','Pantry'],['Crushed tomatoes',400,'g','Pantry'],['Carrot',2,'each','Produce'],['Brown onion',1,'each','Produce'],['Vegetable stock',750,'ml','Pantry'],['Olive oil',1,'tbsp','Pantry'],['Parsley',1,'bunch','Produce']],steps:['Dice onion and carrot. Soften in olive oil in a heavy pot.','Add lentils, tomatoes and vegetable stock. Bring to a simmer.','Cook for 22–25 minutes until lentils are tender, adding water if needed.','Season and finish with chopped parsley.']}
+,{id:'honey-garlic-chicken',name:'Honey garlic chicken stir-fry',desc:'Sticky chicken, crisp vegetables and rice in a quick honey-garlic sauce.',time:30,level:'Easy',serves:4,tags:['Quick','Family','High protein'],image:photos.chicken,ingredients:[['Chicken breast',600,'g','Meat & Seafood'],['Broccoli',1,'head','Produce'],['Carrot',2,'each','Produce'],['Red capsicum',1,'each','Produce'],['Garlic',3,'each','Produce'],['Honey',30,'ml','Pantry'],['Soy sauce',45,'ml','Pantry'],['Jasmine rice',300,'g','Pantry']],steps:['Rinse the rice and cook according to packet directions.','Slice chicken and vegetables into bite-size pieces. Mix honey, soy sauce and crushed garlic.','Stir-fry chicken in a hot pan until cooked through, then add the vegetables and cook until just tender.','Pour in the sauce and toss until glossy. Serve over rice.']},
+{id:'beef-bean-chilli',name:'Beef and bean chilli bowls',desc:'A hearty one-pot chilli with beans, tomato and warm spices.',time:35,level:'Easy',serves:4,tags:['Budget','Family','One pan'],image:photos.tacos,ingredients:[['Beef mince',500,'g','Meat & Seafood'],['Kidney beans',1,'can','Pantry'],['Crushed tomatoes',400,'g','Pantry'],['Brown onion',1,'each','Produce'],['Red capsicum',1,'each','Produce'],['Chilli powder',2,'tsp','Pantry'],['Ground cumin',1,'tsp','Pantry'],['Rice',300,'g','Pantry']],steps:['Cook the rice according to packet directions.','Dice the onion and capsicum. Brown the beef in a large pot, then add the vegetables.','Stir in chilli powder, cumin, drained kidney beans and crushed tomatoes.','Simmer for 18–20 minutes until thick. Season and serve over rice.']},
+{id:'sausage-veg-tray-bake',name:'Sausage and vegetable tray bake',desc:'Golden sausages with potatoes, carrots and zucchini on one tray.',time:45,level:'Easy',serves:4,tags:['Family','One pan','Budget'],image:photos.chicken,ingredients:[['Pork sausages',8,'each','Meat & Seafood'],['Baby potatoes',600,'g','Produce'],['Carrot',2,'each','Produce'],['Zucchini',2,'each','Produce'],['Red onion',1,'each','Produce'],['Olive oil',2,'tbsp','Pantry'],['Paprika',2,'tsp','Pantry']],steps:['Heat the oven to 210°C. Halve the potatoes and cut the vegetables into chunky pieces.','Toss potatoes, carrot, zucchini and onion with olive oil, paprika, salt and pepper.','Spread on a large tray and roast for 15 minutes.','Add sausages and roast for another 25–30 minutes, turning once, until sausages are cooked through and vegetables are golden.']},
+{id:'lemon-tuna-pasta',name:'Lemon and spinach tuna pasta',desc:'A bright pantry-friendly pasta with tuna, lemon and fresh greens.',time:20,level:'Easy',serves:4,tags:['Quick','Budget'],image:photos.pasta,ingredients:[['Tuna in springwater',2,'cans','Pantry'],['Spaghetti',350,'g','Pantry'],['Cherry tomatoes',200,'g','Produce'],['Baby spinach',80,'g','Produce'],['Lemon',1,'each','Produce'],['Garlic',2,'each','Produce'],['Olive oil',1,'tbsp','Pantry'],['Parmesan',40,'g','Dairy & Eggs']],steps:['Cook spaghetti in salted water until just tender. Reserve a cup of pasta water.','Warm olive oil in a pan. Add garlic and halved tomatoes and cook until softened.','Fold through drained tuna, spinach, lemon zest and juice.','Add pasta with a splash of pasta water. Toss, season and finish with parmesan.']},
+{id:'chickpea-coconut-curry',name:'Chickpea and coconut curry',desc:'A comforting, affordable curry with chickpeas, tomato and spinach.',time:25,level:'Easy',serves:4,tags:['Vegetarian','Budget','One pot'],image:photos.curry,ingredients:[['Chickpeas',2,'cans','Pantry'],['Coconut milk',400,'ml','Pantry'],['Crushed tomatoes',400,'g','Pantry'],['Baby spinach',100,'g','Produce'],['Curry paste',50,'g','Pantry'],['Brown onion',1,'each','Produce'],['Rice',300,'g','Pantry']],steps:['Cook rice according to packet directions.','Dice the onion and soften in a large saucepan. Stir through curry paste for one minute.','Add drained chickpeas, coconut milk and crushed tomatoes. Simmer for 15–18 minutes.','Fold through spinach until wilted and serve with rice.']},
+{id:'chicken-fajita-bowls',name:'Chicken fajita rice bowls',desc:'Smoky chicken, capsicum and beans over rice with fresh lime.',time:30,level:'Easy',serves:4,tags:['Quick','Family','High protein'],image:photos.tacos,ingredients:[['Chicken breast',600,'g','Meat & Seafood'],['Rice',300,'g','Pantry'],['Red capsicum',2,'each','Produce'],['Red onion',1,'each','Produce'],['Black beans',1,'can','Pantry'],['Fajita seasoning',25,'g','Pantry'],['Lime',1,'each','Produce'],['Greek yoghurt',100,'g','Dairy & Eggs']],steps:['Cook rice according to packet directions.','Slice chicken, capsicum and onion. Toss chicken with fajita seasoning.','Cook chicken in a hot pan until cooked through, then add capsicum and onion and cook until softened.','Warm the drained black beans. Serve over rice with lime and a spoon of yoghurt.']},
+{id:'black-bean-quesadillas',name:'Black bean and cheese quesadillas',desc:'Crisp golden tortillas filled with beans, corn and melted cheese.',time:20,level:'Easy',serves:4,tags:['Vegetarian','Quick','Budget'],image:photos.gnocchi,ingredients:[['Tortillas',8,'each','Bakery'],['Black beans',1,'can','Pantry'],['Corn kernels',150,'g','Frozen'],['Cheddar',160,'g','Dairy & Eggs'],['Red capsicum',1,'each','Produce'],['Tomato salsa',100,'g','Pantry'],['Avocado',1,'each','Produce']],steps:['Drain and rinse the black beans. Dice the capsicum and grate the cheese.','Lightly mash half the beans and mix with corn, capsicum and salsa.','Spread the mixture over half of each tortilla, top with cheese and fold closed.','Toast in a dry pan for 2–3 minutes each side until crisp and the cheese melts. Serve with avocado.']},
 ];
 const today=new Date();
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -36,7 +43,7 @@ function weekLabel(start){return parseDate(start).toLocaleDateString('en-AU',{da
 function freshState(){
  const start=mondayOf(new Date()),plan={};
  plan[start+'|Dinner']='creamy-chicken-pasta';plan[addDays(start,1)+'|Dinner']='beef-tacos';plan[addDays(start,3)+'|Dinner']='lemon-herb-chicken';plan[addDays(start,5)+'|Dinner']='coconut-vegetable-curry';plan[addDays(start,6)+'|Dinner']='salmon-rice-bowls';
- return {version:VERSION,weekStart:start,plan:plan,household:{adults:2,children:1},supermarket:'',budgetEnabled:false,budget:'',dinnerCount:5,planGenerationCount:0,pantry:[{id:'p1',name:'Olive oil',qty:350,unit:'ml',category:'Pantry',expiry:''},{id:'p2',name:'Garlic',qty:2,unit:'each',category:'Produce',expiry:''},{id:'p3',name:'Rice',qty:250,unit:'g',category:'Pantry',expiry:''},{id:'p4',name:'Parmesan',qty:40,unit:'g',category:'Dairy & Eggs',expiry:''}],manualItems:[],checked:{},favorites:[]};
+ return {version:VERSION,weekStart:start,plan:plan,household:{adults:2,children:1},supermarket:'',budgetEnabled:false,budget:'',dinnerCount:5,planGenerationCount:0,lastGeneratedPlan:null,pantry:[{id:'p1',name:'Olive oil',qty:350,unit:'ml',category:'Pantry',expiry:''},{id:'p2',name:'Garlic',qty:2,unit:'each',category:'Produce',expiry:''},{id:'p3',name:'Rice',qty:250,unit:'g',category:'Pantry',expiry:''},{id:'p4',name:'Parmesan',qty:40,unit:'g',category:'Dairy & Eggs',expiry:''}],manualItems:[],checked:{},favorites:[]};
 }
 let storageState='ready',loadWarning='';
 function clampCount(value,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(20,Math.floor(n))):fallback;}
@@ -57,7 +64,8 @@ function normalizeState(candidate){
  const checked=candidate.checked&&typeof candidate.checked==='object'&&!Array.isArray(candidate.checked)?Object.fromEntries(Object.entries(candidate.checked).filter(([key,value])=>typeof key==='string'&&typeof value==='boolean')):{};
  const dinnerCount=[3,5,7].includes(Number(candidate.dinnerCount))?Number(candidate.dinnerCount):base.dinnerCount;
  const planGenerationCount=Number.isFinite(Number(candidate.planGenerationCount))?Math.max(0,Math.floor(Number(candidate.planGenerationCount))):0;
- return {...base,...candidate,version:VERSION,dinnerCount,planGenerationCount,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
+ const lastGeneratedPlan=candidate.lastGeneratedPlan&&typeof candidate.lastGeneratedPlan==='object'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(candidate.lastGeneratedPlan.weekStart||'')?{weekStart:candidate.lastGeneratedPlan.weekStart,builtAt:typeof candidate.lastGeneratedPlan.builtAt==='string'?candidate.lastGeneratedPlan.builtAt:'',dinnerCount:[3,5,7].includes(Number(candidate.lastGeneratedPlan.dinnerCount))?Number(candidate.lastGeneratedPlan.dinnerCount):dinnerCount,recipeIds:Array.isArray(candidate.lastGeneratedPlan.recipeIds)?candidate.lastGeneratedPlan.recipeIds.filter(id=>typeof id==='string'):[],budget:String(candidate.lastGeneratedPlan.budget??''),supermarket:stores.includes(candidate.lastGeneratedPlan.supermarket)?candidate.lastGeneratedPlan.supermarket:''}:null;
+ return {...base,...candidate,version:VERSION,dinnerCount,planGenerationCount,lastGeneratedPlan,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
 }
 function loadState(){
  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();return normalizeState(JSON.parse(raw));}
@@ -128,8 +136,9 @@ function renderPlan(){
  '<section class="budget-plan-card compact"><div><p class="eyebrow">WEEKLY PLAN BUILDER</p><h2>'+(state.budgetEnabled&&state.budget?'$'+Number(state.budget).toFixed(0)+' budget target':'Set a weekly budget')+'</h2><p>'+(state.budgetEnabled&&state.supermarket?esc(state.supermarket)+' · '+state.dinnerCount+' dinners · '+servings()+' people':'Choose your budget, store and number of dinners.')+'</p></div><button class="secondary-btn" data-action="configure-budget-plan">'+(state.budgetEnabled?'Edit plan':'Set up')+'</button><small>Budget fit cannot be confirmed until supermarket prices are connected.</small></section>'+
  '<div class="week-strip">'+dates.map(d=>'<button class="day-chip '+(d===activeDate?'selected ':'')+(Object.keys(state.plan).some(k=>k.indexOf(d+'|')===0)?'has-meal':'')+'" data-action="select-day" data-date="'+d+'"><small>'+weekday(d,true)+'</small><strong>'+parseDate(d).getDate()+'</strong></button>').join('')+'</div>'+
  '<div class="day-heading"><div><p class="eyebrow">'+weekday(activeDate,false).toUpperCase()+'</p><h2>'+longDate(activeDate)+'</h2></div><button class="text-link" data-action="add-meal">+ Add meal</button></div>'+
- '<div class="slot-list">'+meals.map(m=>m.recipe?'<div class="slot-card">'+image(m.recipe.image,m.recipe.name)+'<span><h3>'+esc(m.recipe.name)+'</h3><small>'+m.type+' · '+m.recipe.time+' min · '+m.recipe.level+'</small></span><button class="icon-button" data-action="remove-meal" data-date="'+activeDate+'" data-type="'+m.type+'" aria-label="Remove '+m.type+'">'+icon('trash')+'</button></div>':'<button class="slot-add" data-action="add-meal" data-type="'+m.type+'"><span>＋</span> Add '+m.type.toLowerCase()+'</button>').join('')+'</div>'+
- '<div class="notice"><span>✦</span><span>Your shopping list updates when you add or remove meals. Ingredient quantities are scaled to your household in Settings.</span></div><button class="primary-btn btn-full" data-view="shop">View this week’s shopping list '+icon('cart')+'</button>';
+ '<div class="slot-list">'+meals.map(m=>m.recipe?'<div class="slot-card">'+image(m.recipe.image,m.recipe.name)+'<span><h3>'+esc(m.recipe.name)+'</h3><small>'+m.type+' · '+m.recipe.time+' min · '+m.recipe.level+'</small></span><div class="slot-actions">'+(m.type==='Dinner'?'<button class="quiet-btn btn-small" data-action="swap-meal" data-date="'+activeDate+'" data-type="'+m.type+'">Swap</button>':'')+'<button class="icon-button" data-action="remove-meal" data-date="'+activeDate+'" data-type="'+m.type+'" aria-label="Remove '+m.type+'">'+icon('trash')+'</button></div></div>':'<button class="slot-add" data-action="add-meal" data-type="'+m.type+'"><span>＋</span> Add '+m.type.toLowerCase()+'</button>').join('')+'</div>'+
+ '<div class="notice"><span>✦</span><span>Your shopping list is calculated from the meals in this week. Swapping or removing a dinner updates the Shop tab automatically.</span></div>'+
+ '<div class="plan-shop-cta"><div><strong>'+shoppingItems().length+' shopping items ready</strong><small>'+currentWeekDinners().length+' dinners · pantry quantities deducted</small></div><button class="primary-btn" data-view="shop">View updated list '+icon('cart')+'</button></div>';
 }
 function filteredRecipes(){return recipes.filter(r=>(recipeFilter==='All'||r.tags.includes(recipeFilter))&&(!searchQuery||(r.name+' '+r.desc+' '+r.ingredients.map(i=>i[0]).join(' ')).toLowerCase().includes(searchQuery.toLowerCase())));}
 function renderRecipeGrid(list){
@@ -142,33 +151,51 @@ function renderRecipes(){const list=filteredRecipes();return '<div class="page-t
  '<div class="section-head"><div><p class="eyebrow">THE RECIPE BOX</p><h2>'+list.length+' ideas to cook</h2></div></div><div id="recipe-grid" class="recipe-grid">'+renderRecipeGrid(list)+'</div>';}
 function qtyText(q,unit){let n=Math.round(q*10)/10;if(unit==='g'&&n>=1000){n=Math.round(n/100)/10;unit='kg';}if(unit==='ml'&&n>=1000){n=Math.round(n/100)/10;unit='L';}return (Number.isInteger(n)?String(n):String(n).replace(/\.0$/,''))+' '+unit;}
 function shoppingItems(){
- const need={};weekDates(state.weekStart).forEach(d=>['Breakfast','Lunch','Dinner'].forEach(type=>{const r=recipeById(state.plan[d+'|'+type]);if(!r)return;const scale=servings()/r.serves;r.ingredients.forEach(it=>{const name=it[0],unit=it[2],key=name.toLowerCase()+'|'+unit;if(!need[key])need[key]={key:key,name:name,qty:0,unit:unit,category:it[3]};need[key].qty+=it[1]*scale;});}));
+ const need={};
+ const addNeed=(name,qty,unit,category,manualKey)=>{
+  const cleanName=String(name).trim(),identity=cleanName.toLowerCase()+'|'+String(unit).toLowerCase();
+  if(!need[identity])need[identity]={identity,key:manualKey||identity,name:cleanName,qty:0,unit,category:categories.includes(category)?category:'Other'};
+  need[identity].qty+=Number(qty)||0;
+ };
+ weekDates(state.weekStart).forEach(d=>['Breakfast','Lunch','Dinner'].forEach(type=>{
+  const r=recipeById(state.plan[d+'|'+type]);if(!r)return;
+  const scale=servings()/r.serves;
+  r.ingredients.forEach(it=>addNeed(it[0],it[1]*scale,it[2],it[3]));
+ }));
+ // Manual grocery lines are merged into recipe ingredients when the name and unit match.
+ state.manualItems.forEach(i=>addNeed(i.name,i.qty,i.unit,i.category,i.key));
  function convertQuantity(quantity,fromUnit,toUnit){
   if(fromUnit===toUnit)return Number(quantity);
   const factors={g:1,kg:1000,ml:1,L:1000};
   if(factors[fromUnit]&&factors[toUnit])return Number(quantity)*factors[fromUnit]/factors[toUnit];
   return null;
  }
- const list=Object.values(need).map(i=>{
-  const have=state.pantry.reduce((sum,p)=>{
-   if(String(p.name).trim().toLowerCase()!==i.name.toLowerCase())return sum;
-   const converted=convertQuantity(p.qty,p.unit,i.unit);
+ return Object.values(need).map(item=>{
+  const available=state.pantry.reduce((sum,p)=>{
+   if(String(p.name).trim().toLowerCase()!==item.name.toLowerCase())return sum;
+   const converted=convertQuantity(p.qty,p.unit,item.unit);
    return converted===null?sum:sum+converted;
   },0);
-  return {...i,available:have,remaining:Math.max(0,i.qty-have),covered:have>=i.qty};
- }).filter(i=>!i.covered);
- state.manualItems.forEach(i=>list.push({...i,remaining:i.qty,manual:true}));
- return list.sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category)||a.name.localeCompare(b.name));
+  return {...item,available,remaining:Math.max(0,item.qty-available),covered:available>=item.qty};
+ }).filter(item=>!item.covered).sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category)||a.name.localeCompare(b.name));
+}
+function currentWeekDinners(){
+ return weekDates(state.weekStart).map(date=>({date,recipe:recipeById(state.plan[date+'|Dinner'])})).filter(item=>item.recipe);
 }
 function renderShop(){
  const items=shoppingItems(),left=items.filter(i=>!state.checked[i.key]).length,done=items.length-left;
  const groups=categories.map(c=>({name:c,items:items.filter(i=>i.category===c)})).filter(g=>g.items.length);
+ const dinners=currentWeekDinners(),generated=state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart;
+ const plannedSummary=generated
+  ? '<p class="sync-meta">Built '+(state.lastGeneratedPlan.builtAt?new Date(state.lastGeneratedPlan.builtAt).toLocaleDateString('en-AU',{day:'numeric',month:'short'}):'for this week')+' · '+dinners.length+' dinners · '+items.length+' items to buy</p>'
+  : '<p class="sync-meta">'+dinners.length+' dinners currently in your meal plan · '+items.length+' items to buy</p>';
  return '<div class="page-title-row"><div><p class="eyebrow">FROM PLAN TO BASKET</p><h1>Shopping list</h1><p class="subtle">One tidy list for the week ahead.</p></div><button class="icon-button" data-action="add-shop-item" aria-label="Add item">'+icon('plus')+'</button></div>'+
+ '<div class="plan-sync-card"><div><p class="eyebrow">CONNECTED TO YOUR MEAL PLAN</p><h2>'+(generated?'Your plan is in the basket.':'Your list follows your plan.')+'</h2>'+plannedSummary+'<p class="sync-note">Change or swap a dinner in Plan and this list recalculates automatically.</p></div><button class="secondary-btn" data-view="plan">Review plan</button></div>'+
  '<div class="shop-intro"><p class="eyebrow">YOUR WEEKLY SHOP</p><h2>'+left+' things to pick up.</h2><p>'+done+' of '+items.length+' checked off · '+servings()+' household servings per recipe</p></div>'+
- '<p class="eyebrow">CHOOSE WHERE YOU SHOP</p><div class="store-row">'+stores.map(s=>'<button class="store-chip '+(state.supermarket===s?'active':'')+'" data-action="set-store" data-store="'+s+'">'+s+'</button>').join('')+'</div>'+
+ '<p class="eyebrow">CHOOSE WHERE YOU SHOP</p><div class="store-row">'+stores.map(s=>'<button class="store-chip '+(state.supermarket===s?'active':'')+'" data-action="set-store" data-store="'+s+'">'+(s==='Aldi'?'ALDI':s)+'</button>').join('')+'</div>'+
  '<div class="notice"><span>ⓘ</span><span>'+(state.supermarket?'Shopping at '+esc(state.supermarket)+'. ':'Choose a supermarket above. ')+(state.budgetEnabled&&state.budget?'Your $'+Number(state.budget).toFixed(0)+' budget is saved as a target. ':'')+'Price matching is not connected yet, so this list shows ingredients and quantities but no verified basket total.</span></div>'+
  '<div class="list-progress"><strong>'+done+' / '+items.length+' collected</strong><span>'+(items.length?Math.round(done/items.length*100):0)+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+(items.length?done/items.length*100:0)+'%"></div></div>'+
- (groups.length?groups.map(g=>'<section class="list-group"><h3>'+g.name+' <span class="group-count">'+g.items.length+'</span></h3>'+g.items.map(i=>'<div class="grocery-item '+(state.checked[i.key]?'checked':'')+'"><input type="checkbox" id="check-'+safeId(i.key)+'" data-check-key="'+esc(i.key)+'" '+(state.checked[i.key]?'checked':'')+'><label for="check-'+safeId(i.key)+'"><span>'+esc(i.name)+(i.available>0?' <small> · '+qtyText(i.available,i.unit)+' at home</small>':'')+'</span><small>'+qtyText(i.remaining,i.unit)+'</small></label></div>').join('')+'</section>').join(''):'<div class="empty-state"><strong>Your list is clear.</strong>Add meals to your plan and the ingredients will appear here. Pantry items are deducted automatically.</div>')+
+ (groups.length?groups.map(g=>'<section class="list-group"><h3>'+g.name+' <span class="group-count">'+g.items.length+'</span></h3>'+g.items.map(i=>'<div class="grocery-item '+(state.checked[i.key]?'checked':'')+'"><input type="checkbox" id="check-'+safeId(i.key)+'" data-check-key="'+esc(i.key)+'" '+(state.checked[i.key]?'checked':'')+'><label for="check-'+safeId(i.key)+'"><span>'+esc(i.name)+(i.available>0?' <small> · '+qtyText(i.available,i.unit)+' at home</small>':'')+'</span><small>'+qtyText(i.remaining,i.unit)+'</small></label></div>').join('')+'</section>').join(''):'<div class="empty-state"><strong>Your list is clear.</strong>Add dinners to your plan and the ingredients will appear here. Pantry items are deducted automatically.</div>')+
  '<div class="inline-actions" style="margin-top:22px"><button class="secondary-btn" data-action="copy-list" style="flex:1">'+icon('copy')+' Copy list</button><button class="quiet-btn" data-action="clear-checked">Clear checked</button></div>';
 }
 function safeId(s){return String(s).replace(/[^a-z0-9]/gi,'-');}
@@ -238,12 +265,33 @@ function submitBudgetPlan(form){
  state.dinnerCount=count;
  state.planGenerationCount=(Number(state.planGenerationCount)||0)+1;
  state.checked={};
+ state.lastGeneratedPlan={weekStart:state.weekStart,builtAt:new Date().toISOString(),dinnerCount:count,recipeIds:chosenRecipes.map(r=>r.id),budget:String(budget),supermarket:store};
+ const refreshedItems=shoppingItems();
  save();
  activeDate=chosenDates[0];
  view='plan';
  closeModal();
  render();
  showToast(count+' dinners added to your week. Shopping list updated.');
+}
+
+function openSwapMealModal(date,type){
+ const currentId=state.plan[date+'|'+type];
+ const available=recipes.filter(r=>type!=='Dinner'||r.id!=='greek-yoghurt-bowl');
+ openModal(modalTop('Swap '+type.toLowerCase())+'<p class="subtle">Choose a different recipe. Your shopping list will recalculate when you save.</p><form id="swap-meal-form" data-date="'+date+'" data-type="'+type+'"><div class="form-field"><label for="swap-recipe">Replace with</label><select id="swap-recipe" name="recipe">'+available.map(r=>'<option value="'+r.id+'" '+(r.id===currentId?'selected':'')+'>'+esc(r.name)+' · '+r.time+' min</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Swap meal and update list</button></form>');
+}
+function submitSwapMeal(form){
+ const date=form.dataset.date,type=form.dataset.type,data=new FormData(form),id=String(data.get('recipe')||'');
+ if(!recipeById(id)){showToast('Choose a valid recipe.');return;}
+ state.plan[date+'|'+type]=id;
+ state.checked={};
+ if(state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart){
+  state.lastGeneratedPlan.recipeIds=currentWeekDinners().map(item=>item.recipe.id);
+  state.lastGeneratedPlan.builtAt=new Date().toISOString();
+ }
+ const refreshedItems=shoppingItems();
+ save();closeModal();render();
+ showToast('Meal swapped. Shopping list refreshed to '+refreshedItems.length+' items.');
 }
 
 function openMealModal(date,type,recipeId){
@@ -309,6 +357,7 @@ function handleClick(e){
  else if(a==='select-day'){activeDate=b.dataset.date;setView('plan');}
  else if(a==='shift-week'){state.weekStart=addDays(state.weekStart,Number(b.dataset.direction)*7);activeDate=state.weekStart;save();render();}
  else if(a==='add-meal')openMealModal(b.dataset.date||activeDate,b.dataset.type||'Dinner');
+ else if(a==='swap-meal')openSwapMealModal(b.dataset.date,b.dataset.type||'Dinner');
  else if(a==='configure-budget-plan')openBudgetPlanModal();
  else if(a==='remove-meal'){delete state.plan[b.dataset.date+'|'+b.dataset.type];save();render();showToast('Meal removed.');}
  else if(a==='filter-recipes'){recipeFilter=b.dataset.filter;render();}
@@ -324,7 +373,7 @@ function handleClick(e){
  else if(a==='add-recipe-to-plan'){const id=b.dataset.id;closeModal();openMealModal(activeDate,'Dinner',id);}
 }
 document.addEventListener('click',handleClick);
-document.addEventListener('submit',e=>{if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}});
+document.addEventListener('submit',e=>{if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}});
 document.addEventListener('input',e=>{if(e.target.id==='recipe-search'){searchQuery=e.target.value;const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}});
 document.addEventListener('change',e=>{
  if(e.target.dataset.checkKey){state.checked[e.target.dataset.checkKey]=e.target.checked;save();render();}

@@ -53,3 +53,13 @@ This is a core product workflow, not a secondary budget field in Settings.
 ## First implementation milestone — 0.0.6
 
 The app now collects budget, supermarket and dinner count (3, 5 or 7), generates dinners for the current week and refreshes the existing aisle-organised list. It deliberately labels the budget as a target because product pricing is not yet connected. This is a flow prototype, not a budget optimiser.
+
+## 0.0.7 — connected plan and shopping list milestone
+
+- The shopping list reads the current week plan and household serving count directly.
+- Generated weeks record the selected recipes, supermarket, budget target and build date.
+- After generation, the app calculates the refreshed shopping item count and exposes a direct Shop link.
+- The Shop tab states which current-week plan it reflects.
+- Dinner swaps update the underlying plan and shopping calculation; old checked items reset after a swap.
+- Recipe ingredients and matching manual grocery lines are combined when ingredient names and units match.
+- Seven dinner recipes were added to improve generator variety.

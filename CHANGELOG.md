@@ -46,3 +46,14 @@
 - Preserved breakfast and lunch slots while replacing current-week dinners.
 - Added clear messaging that a budget target is not a verified basket estimate until a price source is integrated.
 - Kept local data storage and existing saved plans intact.
+
+## 0.0.7 — Connected meal plans and shopping list
+
+- Added a generated-plan record for the current week, including chosen dinner IDs, budget and supermarket.
+- Recalculates the combined shopping list immediately after building a plan and shows the current item count.
+- Added a visible link from the Plan screen to the refreshed Shop tab.
+- Added a Shop summary showing which current-week dinners the list is built from.
+- Added dinner swapping; swaps recalculate the list and clear previous check-offs so stale items are not marked as collected.
+- Merges manual grocery entries into matching recipe ingredients where the name and unit match.
+- Expanded the dinner recipe library with seven additional meals.
+- Preserved the existing on-device storage key.

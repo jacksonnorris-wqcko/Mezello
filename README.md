@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.6** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.7** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -82,3 +82,7 @@ The top navigation now uses the original approved horizontal Mezello logo lock-u
 ## Version 0.0.6 — budget-led plan builder
 
 Set a weekly AUD target, choose a supermarket and select 3, 5 or 7 dinners. Mezello generates a dinner plan and updates the combined shopping list, including pantry deductions. Existing breakfasts and lunches remain untouched. The chosen budget and supermarket are saved. The budget is currently a target only; live price matching and budget-fit optimisation are not yet active.
+
+## Version 0.0.7 — plan-to-shop connection
+
+The Shop tab calculates directly from the current week's meal plan every time it renders. Building a plan writes the selected dinners to the plan, clears stale check-offs, recalculates the ingredient list and records the generated plan context. The Plan tab shows the number of shopping items and a direct action to open Shop. Swapping a dinner updates the same underlying plan and causes Shop to recalculate. Matching manual grocery lines are merged into recipe ingredients when name and unit match.
