@@ -194,6 +194,6 @@ document.addEventListener('change',e=>{
  if(e.target.id==='default-store'){state.supermarket=e.target.value;save();showToast('Shopping preference saved.');}
  if(e.target.id==='import-file'){importData(e.target.files[0]);e.target.value='';}
 });
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__mezelloReloaded){window.__mezelloReloaded=true;window.location.reload();}});});}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__mezelloReloaded){window.__mezelloReloaded=true;window.location.reload();}});});}
 render();
 })();
