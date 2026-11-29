@@ -38,3 +38,11 @@
 - Replaced the recreated header icon and separate wordmark text with the original horizontal Mezello brand lock-up from the approved identity board.
 - Added the logo image to the offline app-shell cache.
 - Kept the existing on-device storage key unchanged.
+
+## 0.0.6 — Budget-led meal plan builder
+
+- Added a first-run weekly planner flow for budget, supermarket and 3/5/7 dinners.
+- Added dinner-plan generation for the selected number of days and connected it to the existing combined shopping list.
+- Preserved breakfast and lunch slots while replacing current-week dinners.
+- Added clear messaging that a budget target is not a verified basket estimate until a price source is integrated.
+- Kept local data storage and existing saved plans intact.

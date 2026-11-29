@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.0.5', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.0.6', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths','Aldi','IGA','Other'];
 const categories=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Frozen','Other'];
@@ -36,7 +36,7 @@ function weekLabel(start){return parseDate(start).toLocaleDateString('en-AU',{da
 function freshState(){
  const start=mondayOf(new Date()),plan={};
  plan[start+'|Dinner']='creamy-chicken-pasta';plan[addDays(start,1)+'|Dinner']='beef-tacos';plan[addDays(start,3)+'|Dinner']='lemon-herb-chicken';plan[addDays(start,5)+'|Dinner']='coconut-vegetable-curry';plan[addDays(start,6)+'|Dinner']='salmon-rice-bowls';
- return {version:VERSION,weekStart:start,plan:plan,household:{adults:2,children:1},supermarket:'',budgetEnabled:false,budget:'',pantry:[{id:'p1',name:'Olive oil',qty:350,unit:'ml',category:'Pantry',expiry:''},{id:'p2',name:'Garlic',qty:2,unit:'each',category:'Produce',expiry:''},{id:'p3',name:'Rice',qty:250,unit:'g',category:'Pantry',expiry:''},{id:'p4',name:'Parmesan',qty:40,unit:'g',category:'Dairy & Eggs',expiry:''}],manualItems:[],checked:{},favorites:[]};
+ return {version:VERSION,weekStart:start,plan:plan,household:{adults:2,children:1},supermarket:'',budgetEnabled:false,budget:'',dinnerCount:5,planGenerationCount:0,pantry:[{id:'p1',name:'Olive oil',qty:350,unit:'ml',category:'Pantry',expiry:''},{id:'p2',name:'Garlic',qty:2,unit:'each',category:'Produce',expiry:''},{id:'p3',name:'Rice',qty:250,unit:'g',category:'Pantry',expiry:''},{id:'p4',name:'Parmesan',qty:40,unit:'g',category:'Dairy & Eggs',expiry:''}],manualItems:[],checked:{},favorites:[]};
 }
 let storageState='ready',loadWarning='';
 function clampCount(value,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(20,Math.floor(n))):fallback;}
@@ -55,7 +55,9 @@ function normalizeState(candidate){
  });
  const adults=clampCount(candidate.household.adults,base.household.adults),children=clampCount(candidate.household.children,base.household.children);
  const checked=candidate.checked&&typeof candidate.checked==='object'&&!Array.isArray(candidate.checked)?Object.fromEntries(Object.entries(candidate.checked).filter(([key,value])=>typeof key==='string'&&typeof value==='boolean')):{};
- return {...base,...candidate,version:VERSION,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
+ const dinnerCount=[3,5,7].includes(Number(candidate.dinnerCount))?Number(candidate.dinnerCount):base.dinnerCount;
+ const planGenerationCount=Number.isFinite(Number(candidate.planGenerationCount))?Math.max(0,Math.floor(Number(candidate.planGenerationCount))):0;
+ return {...base,...candidate,version:VERSION,dinnerCount,planGenerationCount,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
 }
 function loadState(){
  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();return normalizeState(JSON.parse(raw));}
@@ -112,6 +114,7 @@ function renderHome(){
  const meals=getMeals(),todayKey=dateKey(new Date()),dinner=recipeById(state.plan[todayKey+'|Dinner'])||((meals.find(m=>m.type==='Dinner')||{}).recipe),featured=dinner||recipes[0];
  const dateLine=new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
  return '<p class="eyebrow">'+dateLine+'</p><section class="hero">'+image(featured.image,'A freshly cooked meal')+'<div class="hero-copy"><span class="hero-kicker"><span></span> YOUR WEEK, WELL PLANNED</span><h1>Good food.<br>Less guesswork.</h1><p>Bring your meals, recipes and grocery list together in one calm place.</p><button class="primary-btn" data-view="plan">Open meal planner '+icon('plus')+'</button></div></section>'+
+ '<section class="budget-plan-card"><div><p class="eyebrow">YOUR WEEKLY FOOD BUDGET</p><h2>'+(state.budgetEnabled&&state.budget?'$'+Number(state.budget).toFixed(0)+' target':'Plan around your budget')+'</h2><p>'+(state.budgetEnabled&&state.supermarket?esc(state.supermarket)+' · '+state.dinnerCount+' dinners':'Choose your spend, supermarket and number of dinners.')+'</p></div><button class="primary-btn" data-action="configure-budget-plan">'+(state.budgetEnabled?'Adjust & build week':'Plan my week')+' '+icon('plus')+'</button><small>Meal generation is ready. Store price matching is the next integration step.</small></section>'+
  '<div class="section-head"><div><p class="eyebrow">A LITTLE STRUCTURE, A LOT MORE JOY</p><h2>This week at a glance</h2><p>'+weekLabel(state.weekStart)+' · '+meals.length+' planned meals</p></div><button class="text-link" data-view="plan">View week →</button></div>'+
  '<div class="week-strip">'+weekDates(state.weekStart).map(d=>'<button class="day-chip '+(d===todayKey?'selected ':'')+(state.plan[d+'|Dinner']?'has-meal':'')+'" data-action="select-day" data-date="'+d+'"><small>'+weekday(d,true)+'</small><strong>'+parseDate(d).getDate()+'</strong></button>').join('')+'</div>'+
  '<div class="section-head"><div><p class="eyebrow">ON THE MENU</p><h2>Coming up</h2></div><button class="text-link" data-view="plan">Edit plan →</button></div>'+
@@ -121,7 +124,8 @@ function renderHome(){
 function renderPlan(){
  const dates=weekDates(state.weekStart);if(!dates.includes(activeDate))activeDate=dates[0];const meals=plannedOn(activeDate);
  return '<div class="page-title-row"><div><p class="eyebrow">MAKE ROOM FOR GOOD FOOD</p><h1>Meal planner</h1><p class="subtle">A week that works around your household.</p></div><button class="icon-button" data-action="add-meal" aria-label="Add meal">'+icon('plus')+'</button></div>'+
- '<div class="week-controls"><button class="circle-btn" data-action="shift-week" data-direction="-1">‹</button><strong>'+weekLabel(state.weekStart)+'</strong><button class="circle-btn" data-action="shift-week" data-direction="1">›</button></div>'+
+ '<div class="week-controls"><button class="circle-btn" data-action="shift-week" data-direction="-1">‹</button><strong>'+weekLabel(state.weekStart)+'</strong><button class="circle-btn" data-action="shift-week" data-direction="1">›</button></div>'+ 
+ '<section class="budget-plan-card compact"><div><p class="eyebrow">WEEKLY PLAN BUILDER</p><h2>'+(state.budgetEnabled&&state.budget?'$'+Number(state.budget).toFixed(0)+' budget target':'Set a weekly budget')+'</h2><p>'+(state.budgetEnabled&&state.supermarket?esc(state.supermarket)+' · '+state.dinnerCount+' dinners · '+servings()+' people':'Choose your budget, store and number of dinners.')+'</p></div><button class="secondary-btn" data-action="configure-budget-plan">'+(state.budgetEnabled?'Edit plan':'Set up')+'</button><small>Budget fit cannot be confirmed until supermarket prices are connected.</small></section>'+
  '<div class="week-strip">'+dates.map(d=>'<button class="day-chip '+(d===activeDate?'selected ':'')+(Object.keys(state.plan).some(k=>k.indexOf(d+'|')===0)?'has-meal':'')+'" data-action="select-day" data-date="'+d+'"><small>'+weekday(d,true)+'</small><strong>'+parseDate(d).getDate()+'</strong></button>').join('')+'</div>'+
  '<div class="day-heading"><div><p class="eyebrow">'+weekday(activeDate,false).toUpperCase()+'</p><h2>'+longDate(activeDate)+'</h2></div><button class="text-link" data-action="add-meal">+ Add meal</button></div>'+
  '<div class="slot-list">'+meals.map(m=>m.recipe?'<div class="slot-card">'+image(m.recipe.image,m.recipe.name)+'<span><h3>'+esc(m.recipe.name)+'</h3><small>'+m.type+' · '+m.recipe.time+' min · '+m.recipe.level+'</small></span><button class="icon-button" data-action="remove-meal" data-date="'+activeDate+'" data-type="'+m.type+'" aria-label="Remove '+m.type+'">'+icon('trash')+'</button></div>':'<button class="slot-add" data-action="add-meal" data-type="'+m.type+'"><span>＋</span> Add '+m.type.toLowerCase()+'</button>').join('')+'</div>'+
@@ -162,7 +166,7 @@ function renderShop(){
  return '<div class="page-title-row"><div><p class="eyebrow">FROM PLAN TO BASKET</p><h1>Shopping list</h1><p class="subtle">One tidy list for the week ahead.</p></div><button class="icon-button" data-action="add-shop-item" aria-label="Add item">'+icon('plus')+'</button></div>'+
  '<div class="shop-intro"><p class="eyebrow">YOUR WEEKLY SHOP</p><h2>'+left+' things to pick up.</h2><p>'+done+' of '+items.length+' checked off · '+servings()+' household servings per recipe</p></div>'+
  '<p class="eyebrow">CHOOSE WHERE YOU SHOP</p><div class="store-row">'+stores.map(s=>'<button class="store-chip '+(state.supermarket===s?'active':'')+'" data-action="set-store" data-store="'+s+'">'+s+'</button>').join('')+'</div>'+
- '<div class="notice"><span>ⓘ</span><span>'+(state.supermarket?'Shopping at '+esc(state.supermarket)+'. ':'Choose a supermarket above. ')+'Live supermarket prices and trolley connections are not included in 0.0.1; this is your combined ingredient list.</span></div>'+
+ '<div class="notice"><span>ⓘ</span><span>'+(state.supermarket?'Shopping at '+esc(state.supermarket)+'. ':'Choose a supermarket above. ')+(state.budgetEnabled&&state.budget?'Your $'+Number(state.budget).toFixed(0)+' budget is saved as a target. ':'')+'Price matching is not connected yet, so this list shows ingredients and quantities but no verified basket total.</span></div>'+
  '<div class="list-progress"><strong>'+done+' / '+items.length+' collected</strong><span>'+(items.length?Math.round(done/items.length*100):0)+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+(items.length?done/items.length*100:0)+'%"></div></div>'+
  (groups.length?groups.map(g=>'<section class="list-group"><h3>'+g.name+' <span class="group-count">'+g.items.length+'</span></h3>'+g.items.map(i=>'<div class="grocery-item '+(state.checked[i.key]?'checked':'')+'"><input type="checkbox" id="check-'+safeId(i.key)+'" data-check-key="'+esc(i.key)+'" '+(state.checked[i.key]?'checked':'')+'><label for="check-'+safeId(i.key)+'"><span>'+esc(i.name)+(i.available>0?' <small> · '+qtyText(i.available,i.unit)+' at home</small>':'')+'</span><small>'+qtyText(i.remaining,i.unit)+'</small></label></div>').join('')+'</section>').join(''):'<div class="empty-state"><strong>Your list is clear.</strong>Add meals to your plan and the ingredients will appear here. Pantry items are deducted automatically.</div>')+
  '<div class="inline-actions" style="margin-top:22px"><button class="secondary-btn" data-action="copy-list" style="flex:1">'+icon('copy')+' Copy list</button><button class="quiet-btn" data-action="clear-checked">Clear checked</button></div>';
@@ -174,13 +178,13 @@ function renderPantry(){
  '<div class="shop-intro"><p class="eyebrow">A LITTLE LESS WASTE</p><h2>Use what’s already there.</h2><p>Pantry quantities are deducted from your shopping list.</p></div>'+
  '<div class="section-head"><div><p class="eyebrow">ON YOUR SHELVES</p><h2>Ingredients at home</h2></div><button class="text-link" data-action="add-pantry">+ Add item</button></div>'+
  (items.length?'<div class="pantry-list">'+items.map(i=>'<div class="pantry-item"><span class="pantry-symbol">'+(i.category==='Produce'?'✿':i.category==='Dairy & Eggs'?'◒':'◫')+'</span><span><h3>'+esc(i.name)+'</h3><small>'+qtyText(Number(i.qty),i.unit)+' · '+esc(i.category)+'</small>'+(i.expiry?'<br><span class="expiry-tag">Use by '+parseDate(i.expiry).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+'</span>':'')+'</span><button class="icon-button" data-action="remove-pantry" data-id="'+i.id+'" aria-label="Remove '+esc(i.name)+'">'+icon('trash')+'</button></div>').join('')+'</div>':'<div class="empty-state"><strong>Your pantry starts here.</strong>Add ingredients you already have so Mezello can remove them from your next shopping list.</div>')+
- '<div class="notice" style="margin-top:18px"><span>✦</span><span>Update quantities after cooking or shopping to keep your list useful. Pantry tracking is saved on this device in version 0.0.1.</span></div><button class="secondary-btn btn-full" data-view="recipes">Find recipes from your pantry</button>';
+ '<div class="notice" style="margin-top:18px"><span>✦</span><span>Update quantities after cooking or shopping to keep your list useful. Pantry tracking is saved on this device and used when building your shopping list.</span></div><button class="secondary-btn btn-full" data-view="recipes">Find recipes from your pantry</button>';
 }
 function renderSettings(){
  return '<div class="page-title-row"><div><p class="eyebrow">MAKE MEZELLO YOURS</p><h1>Settings</h1><p class="subtle">A few details help plan the right amount.</p></div></div>'+
  '<section class="settings-block"><p class="eyebrow">DEVICE STATUS</p><h3>'+(navigator.onLine?'You’re online':'You’re offline')+'</h3><p class="subtle">Meal plans, pantry items and preferences are stored on this iPhone. You can keep using Mezello offline after the app has loaded once while connected.</p><p class="settings-footnote">'+(storageState==='error'?'Mezello cannot currently confirm that changes are being saved. Export or restore a backup before clearing browser data.':'Your latest changes are saved on this device. Cloud sync is not enabled in this release.')+'</p></section>'+
  '<section class="settings-block"><p class="eyebrow">YOUR HOUSEHOLD</p><h3>Who are we cooking for?</h3><div class="field-row"><label for="adults">Adults</label><input id="adults" type="number" min="0" max="20" step="1" value="'+Number(state.household.adults)+'"></div><div class="field-row"><label for="children">Children</label><input id="children" type="number" min="0" max="20" step="1" value="'+Number(state.household.children)+'"></div><p class="settings-footnote">Recipe quantities are scaled to '+servings()+' total servings. Adjust these numbers whenever plans change.</p></section>'+
- '<section class="settings-block"><p class="eyebrow">GROCERY BUDGET</p><h3>Keep it flexible.</h3><div class="toggle-row"><label for="budget-enabled">Set an optional weekly target</label><input id="budget-enabled" type="checkbox" '+(state.budgetEnabled?'checked':'')+'></div><div class="field-row"><label for="budget-value">Weekly target (AUD)</label><input id="budget-value" type="number" min="0" step="5" placeholder="No limit" value="'+esc(state.budget||'')+'" '+(state.budgetEnabled?'':'disabled')+'></div><p class="settings-footnote">Live supermarket pricing is not connected in this first release, so Mezello will not invent a basket total.</p></section>'+
+ '<section class="settings-block"><p class="eyebrow">GROCERY BUDGET</p><h3>Keep it flexible.</h3><div class="toggle-row"><label for="budget-enabled">Set an optional weekly target</label><input id="budget-enabled" type="checkbox" '+(state.budgetEnabled?'checked':'')+'></div><div class="field-row"><label for="budget-value">Weekly target (AUD)</label><input id="budget-value" type="number" min="0" step="5" placeholder="No limit" value="'+esc(state.budget||'')+'" '+(state.budgetEnabled?'':'disabled')+'></div><p class="settings-footnote">Live supermarket prices are not connected yet, so Mezello will not invent a basket total. The weekly target is saved for your plan.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">SHOPPING PREFERENCE</p><h3>Choose each week.</h3><div class="field-row"><label for="default-store">Preferred supermarket</label><select id="default-store"><option value="">Choose manually</option>'+stores.map(s=>'<option value="'+s+'" '+(state.supermarket===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div><p class="settings-footnote">Change the store any time from the Shopping List screen.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">YOUR DATA</p><h3>Saved on this device</h3><p class="subtle">Meal plans, pantry data and preferences live in this browser. Cloud accounts and cross-device syncing are not enabled yet.</p><div class="inline-actions"><button class="secondary-btn btn-small" data-action="export-data">Export backup</button><button class="quiet-btn btn-small" data-action="import-data">Import backup</button><input type="file" id="import-file" accept="application/json" hidden></div></section>'+
  '<section class="settings-block"><p class="eyebrow">ABOUT MEZELLO</p><h3>Plan · Cook · Shop</h3><p class="settings-footnote">A calmer way to organise meals and groceries. Built mobile-first for iPhone.</p><p class="settings-footnote">MEZELLO · VERSION '+VERSION+'</p></section>';
@@ -192,6 +196,56 @@ function openModal(body){
  const first=modalRoot.querySelector('input:not([type="file"]):not([hidden]),select,button[type="submit"]');
  if(first)setTimeout(()=>first.focus({preventScroll:true}),0);
 }
+function openBudgetPlanModal(){
+ const budget=esc(state.budget||'');
+ openModal(modalTop('Plan my week')+
+ '<p class="subtle">Set the amount you want to spend, choose your supermarket and decide how many dinners to plan.</p>'+
+ '<form id="budget-plan-form">'+
+ '<div class="form-field"><label for="planner-budget">Weekly grocery budget (AUD)</label><input id="planner-budget" name="budget" type="number" min="20" max="2000" step="5" value="'+budget+'" placeholder="e.g. 180" required></div>'+
+ '<div class="form-field"><label for="planner-store">Where do you shop?</label><select id="planner-store" name="store" required><option value="">Choose a supermarket</option>'+stores.filter(s=>s!=='Other').map(s=>'<option value="'+s+'" '+(state.supermarket===s?'selected':'')+'>'+(s==='Aldi'?'ALDI':s)+'</option>').join('')+'<option value="Other" '+(state.supermarket==='Other'?'selected':'')+'>Other</option></select></div>'+
+ '<div class="form-field"><label for="planner-count">How many dinners each week?</label><select id="planner-count" name="dinnerCount">'+[3,5,7].map(n=>'<option value="'+n+'" '+(state.dinnerCount===n?'selected':'')+'>'+n+' dinners</option>').join('')+'</select></div>'+
+ '<div class="planner-household"><span>Cooking for</span><strong>'+servings()+' people</strong><span>Change household size in Settings</span></div>'+
+ '<div class="notice"><span>ⓘ</span><span>Mezello can generate your dinners and combined ingredient list now. Live store prices are not connected yet, so your budget is a target — we cannot confirm the plan fits it until verified product prices are available.</span></div>'+
+ '<button class="primary-btn btn-full" type="submit">Build my meal plan '+icon('plus')+'</button></form>');
+}
+function dinnerRecipes(){
+ return recipes.filter(r=>r.id!=='greek-yoghurt-bowl');
+}
+function chooseDinnerRecipes(count){
+ const pool=dinnerRecipes();
+ const offset=(Number(state.planGenerationCount)||0)%pool.length;
+ const rotated=pool.slice(offset).concat(pool.slice(0,offset));
+ return rotated.slice(0,Math.min(count,pool.length));
+}
+function dinnerDates(count){
+ const dates=weekDates(state.weekStart);
+ if(count===3)return [dates[0],dates[2],dates[4]];
+ if(count===5)return dates.slice(0,5);
+ return dates;
+}
+function submitBudgetPlan(form){
+ const data=new FormData(form);
+ const budget=Number(data.get('budget')),store=String(data.get('store')||''),count=Number(data.get('dinnerCount'));
+ if(!Number.isFinite(budget)||budget<20||budget>2000){showToast('Enter a weekly budget between $20 and $2,000.');return;}
+ if(!stores.includes(store)){showToast('Choose a supermarket first.');return;}
+ if(![3,5,7].includes(count)){showToast('Choose 3, 5 or 7 dinners.');return;}
+ const dates=weekDates(state.weekStart),chosenDates=dinnerDates(count),chosenRecipes=chooseDinnerRecipes(count);
+ dates.forEach(date=>{delete state.plan[date+'|Dinner'];});
+ chosenDates.forEach((date,index)=>{const recipe=chosenRecipes[index];if(recipe)state.plan[date+'|Dinner']=recipe.id;});
+ state.budget=String(budget);
+ state.budgetEnabled=true;
+ state.supermarket=store;
+ state.dinnerCount=count;
+ state.planGenerationCount=(Number(state.planGenerationCount)||0)+1;
+ state.checked={};
+ save();
+ activeDate=chosenDates[0];
+ view='plan';
+ closeModal();
+ render();
+ showToast(count+' dinners added to your week. Shopping list updated.');
+}
+
 function openMealModal(date,type,recipeId){
  const d=date||activeDate,t=type||'Dinner';
  openModal(modalTop('Add a meal')+'<p class="subtle">Choose a recipe and where it belongs in your week.</p><form id="meal-form"><div class="form-field"><label for="meal-recipe">Recipe</label><select id="meal-recipe" name="recipe" required>'+recipes.map(r=>'<option value="'+r.id+'" '+(recipeId===r.id?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></div><div class="form-field"><label for="meal-date">Day</label><select id="meal-date" name="date">'+weekDates(state.weekStart).map(day=>'<option value="'+day+'" '+(d===day?'selected':'')+'>'+longDate(day)+'</option>').join('')+'</select></div><div class="form-field"><label for="meal-type">Meal</label><select id="meal-type" name="type">'+['Breakfast','Lunch','Dinner'].map(x=>'<option '+(t===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Add to meal plan</button></form>');
@@ -255,6 +309,7 @@ function handleClick(e){
  else if(a==='select-day'){activeDate=b.dataset.date;setView('plan');}
  else if(a==='shift-week'){state.weekStart=addDays(state.weekStart,Number(b.dataset.direction)*7);activeDate=state.weekStart;save();render();}
  else if(a==='add-meal')openMealModal(b.dataset.date||activeDate,b.dataset.type||'Dinner');
+ else if(a==='configure-budget-plan')openBudgetPlanModal();
  else if(a==='remove-meal'){delete state.plan[b.dataset.date+'|'+b.dataset.type];save();render();showToast('Meal removed.');}
  else if(a==='filter-recipes'){recipeFilter=b.dataset.filter;render();}
  else if(a==='favorite'){const id=b.dataset.id;if(!id)return;state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):state.favorites.concat(id);save();if(modalRoot.innerHTML)openRecipe(id);else{const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}}
@@ -269,7 +324,7 @@ function handleClick(e){
  else if(a==='add-recipe-to-plan'){const id=b.dataset.id;closeModal();openMealModal(activeDate,'Dinner',id);}
 }
 document.addEventListener('click',handleClick);
-document.addEventListener('submit',e=>{if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}});
+document.addEventListener('submit',e=>{if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}});
 document.addEventListener('input',e=>{if(e.target.id==='recipe-search'){searchQuery=e.target.value;const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}});
 document.addEventListener('change',e=>{
  if(e.target.dataset.checkKey){state.checked[e.target.dataset.checkKey]=e.target.checked;save();render();}

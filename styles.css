@@ -69,3 +69,17 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .brand-lockup{gap:7px;min-width:0;flex:0 1 auto}
 .brand-lockup-image{display:block;width:clamp(138px,42vw,176px);height:auto;max-height:54px;object-fit:contain;flex:0 1 auto}
 @media(max-width:360px){.brand-lockup-image{width:clamp(126px,40vw,145px);max-height:46px}}
+
+/* 0.0.6 — budget-led weekly planner */
+.budget-plan-card{display:grid;gap:12px;margin:17px 0 20px;padding:17px;border:1px solid rgba(62,75,50,.12);border-radius:18px;background:linear-gradient(135deg,#f0ecdf,#e8eadc)}
+.budget-plan-card h2{font-size:24px;margin:0 0 5px}
+.budget-plan-card p:not(.eyebrow){font-size:12px;color:var(--muted);margin:0}
+.budget-plan-card small{font-size:10px;line-height:1.4;color:var(--muted)}
+.budget-plan-card .primary-btn,.budget-plan-card .secondary-btn{width:100%}
+.budget-plan-card.compact{grid-template-columns:1fr auto;align-items:center;padding:13px;margin:14px 0 18px}
+.budget-plan-card.compact h2{font-size:19px}
+.budget-plan-card.compact .secondary-btn{width:auto;min-height:42px}
+.budget-plan-card.compact small{grid-column:1/-1}
+.planner-household{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:12px 13px;border-radius:12px;background:#efecdf;color:var(--muted);font-size:11px}
+.planner-household strong{color:var(--deep);font-size:14px}
+@media(min-width:420px){.budget-plan-card:not(.compact){grid-template-columns:1fr auto;align-items:center}.budget-plan-card:not(.compact) small{grid-column:1/-1}.budget-plan-card:not(.compact) .primary-btn{width:auto;white-space:nowrap}}

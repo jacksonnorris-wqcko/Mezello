@@ -49,3 +49,7 @@ This is a core product workflow, not a secondary budget field in Settings.
 4. Build the budget optimiser to select meal combinations under the budget.
 5. Connect the optimiser to the existing meal plan, pantry and shopping list.
 6. Test with real household baskets before presenting the estimate as reliable.
+
+## First implementation milestone — 0.0.6
+
+The app now collects budget, supermarket and dinner count (3, 5 or 7), generates dinners for the current week and refreshes the existing aisle-organised list. It deliberately labels the budget as a target because product pricing is not yet connected. This is a flow prototype, not a budget optimiser.
