@@ -13,9 +13,15 @@ const SHELL=[
 ];
 self.addEventListener('install',event=>{
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache=>cache.addAll(SHELL))
-      .then(()=>self.skipWaiting())
+    caches.open(CACHE_NAME).then(async cache=>{
+      // Force a fresh network fetch for every shell asset; do not reuse stale HTTP cache entries.
+      await Promise.all(SHELL.map(async asset=>{
+        const request=new Request(new URL(asset,self.registration.scope).href,{cache:'reload'});
+        const response=await fetch(request);
+        if(!response.ok)throw new Error('Unable to cache app shell asset: '+asset);
+        await cache.put(request,response);
+      }));
+    }).then(()=>self.skipWaiting())
   );
 });
 self.addEventListener('activate',event=>{
