@@ -48,3 +48,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .connection-status.problem{background:#f8e9e2;color:#8d4b35}
 .connection-status.problem:before{background:#b96a4a}
 @media(max-width:360px){.topbar{padding-left:13px;padding-right:13px}.brand-type{font-size:22px}.version-pill{font-size:7px}.connection-status{font-size:9px;padding:5px 7px;margin-right:6px}.icon-button{width:42px;height:42px;flex-basis:42px}}
+
+/* Keep the favourite action anchored over each recipe image. */
+.recipe-card{position:relative}
