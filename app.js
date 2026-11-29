@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.0.2', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.0.3', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths','Aldi','IGA','Other'];
 const categories=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Frozen','Other'];
@@ -87,9 +87,15 @@ trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
 copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/>',
 settings:'<circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1a8 8 0 0 1-2 1l-.3 2h-5L9 18a8 8 0 0 1-2-1l-2 1-2-4 2-1a8 8 0 0 1 0-2l-2-1 2-4 2 1a8 8 0 0 1 2-1l.7-2h5l.3 2a8 8 0 0 1 2 1l2-1 2 4-2 1a8 8 0 0 1 0 2Z"/>'
 };
-function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[name]||icons.plus)+'</svg>';}
+function icon(name){return '<svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">'+(icons[name]||icons.plus)+'</svg>';}
+function renderTabIcons(){
+ document.querySelectorAll('.tab-icon[data-icon]').forEach(el=>{
+  const name=el.dataset.icon;
+  if(Object.prototype.hasOwnProperty.call(icons,name))el.innerHTML=icon(name);
+ });
+}
 function showToast(msg){toastRoot.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastRoot.innerHTML='',2600);}
-function syncTabs(){document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.view===view;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+function syncTabs(){renderTabIcons();document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.view===view;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 function setView(next){view=next;modalRoot.innerHTML='';render();window.scrollTo({top:0,behavior:'smooth'});}
 function render(){
  syncTabs();

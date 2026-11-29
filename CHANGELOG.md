@@ -19,3 +19,10 @@
 - Improved keyboard access to recipe cards and modal dialogs.
 - Increased key touch targets for iPhone use.
 - Version-stamped the app shell and service-worker cache on each deployment.
+
+## 0.0.3 — Interface icon rendering fix
+
+- Wired the navigation icon placeholders to the existing SVG icon set.
+- Standardised inline SVG sizing and stroke styling so action buttons display their icons.
+- Replaced the header's black PNG mark with the existing cream-and-olive SVG Mezello mark.
+- Kept the existing on-device storage key and data format unchanged.
