@@ -1,0 +1,51 @@
+# Mezello — budget-led meal planner
+
+## Product promise
+
+Set what you can spend, choose where you shop, and let Mezello build a practical set of meals and one matching grocery list.
+
+This is a core product workflow, not a secondary budget field in Settings.
+
+## Planning inputs
+
+- Weekly grocery budget in AUD.
+- Supermarket: Coles, Woolworths, ALDI or IGA.
+- Number of meals/dinners to generate (initial choices: 3, 5 or 7).
+- Household size, already stored in Settings.
+- Pantry stock, used before adding new purchases.
+- Later preference controls: dietary needs, exclusions, cook time and cuisine.
+
+## Generated result
+
+- Meal plan for the selected number of days.
+- Estimated shop total and remaining budget.
+- Store-specific item matches, pack sizes and quantities where data supports them.
+- One combined shopping list grouped by aisle/category.
+- Shared ingredients merged across meals.
+- Pantry quantities deducted, including compatible unit conversions.
+- Per-recipe and per-serving cost estimates where all required prices are known.
+- Clear list of ingredients that could not be priced.
+
+## Interactions
+
+- Swap one meal and recalculate the estimate and list.
+- Regenerate all meals while keeping the selected budget, store and household.
+- Lock meals the household wants to keep.
+- Show when a budget cannot realistically cover the selected number of meals instead of silently exceeding it.
+
+## Price integrity
+
+- Store prices must be associated with a source, store/location where applicable, and last-updated timestamp.
+- Never present sample or stale prices as live prices.
+- Never treat an unpriced ingredient as $0.
+- Clearly separate estimated basket cost from checkout total.
+- Do not claim budget compliance while material ingredients remain unpriced.
+
+## Build dependencies
+
+1. Expand the recipe library and normalise ingredients, quantities and pack units.
+2. Select and validate a lawful, maintainable supermarket price-data source for Australia.
+3. Build store-specific product matching and price snapshots.
+4. Build the budget optimiser to select meal combinations under the budget.
+5. Connect the optimiser to the existing meal plan, pantry and shopping list.
+6. Test with real household baskets before presenting the estimate as reliable.

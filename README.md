@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.3** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.4** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -61,3 +61,16 @@ This release keeps the existing on-device data key so existing 0.0.1 plans and p
 ## Version 0.0.3 icon fix
 
 Navigation placeholders now render the existing SVG icon set, inline button icons have consistent sizing and styling, and the header uses the SVG Mezello mark. No saved data migration is required.
+
+## Product direction — budget-led meal planning
+
+Mezello's core planning flow is intended to work in this order:
+
+1. Set a weekly grocery budget in AUD.
+2. Select the supermarket (Coles, Woolworths, ALDI or IGA).
+3. Choose how many meals or dinners to plan.
+4. Generate a week of meals sized to the household and budget.
+5. Produce one aisle-organised shopping list with shared ingredients combined and pantry quantities deducted.
+6. Allow meal swaps and regenerate the list and estimate.
+
+Budget fit must be based on store-specific, dated price data. Items without a verified price must be clearly marked as unpriced; the app must not invent a total or silently treat an unknown item as free. A store price catalogue and broader recipe library are prerequisites for a trustworthy budget optimiser.

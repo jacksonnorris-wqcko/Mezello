@@ -26,3 +26,9 @@
 - Standardised inline SVG sizing and stroke styling so action buttons display their icons.
 - Replaced the header's black PNG mark with the existing cream-and-olive SVG Mezello mark.
 - Kept the existing on-device storage key and data format unchanged.
+
+## 0.0.4 — Brand and settings icon refinement
+
+- Reworked the Mezello saucepan mark as a clean, consistent SVG.
+- Replaced the custom settings glyph with a simpler, balanced gear icon.
+- Kept the app's existing on-device storage key and saved-data structure.

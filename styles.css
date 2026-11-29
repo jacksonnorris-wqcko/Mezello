@@ -57,3 +57,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .tab-icon .ui-icon{width:21px;height:21px}
 .primary-btn .ui-icon,.secondary-btn .ui-icon,.quiet-btn .ui-icon{width:18px;height:18px}
 .quick-tile .ui-icon{width:18px;height:18px}
+
+/* 0.0.4 — refined brand mark and settings control */
+.brand-pot{width:36px;height:36px;border-radius:10px;background:var(--deep);box-shadow:0 2px 7px rgba(62,75,50,.16)}
+.brand-pot img{object-fit:contain;padding:1px}
+.settings-cog{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.topbar>.icon-button{width:46px;height:46px;flex:0 0 46px}
+.topbar>.icon-button:active{transform:scale(.96)}
