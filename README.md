@@ -1,1 +1,56 @@
 # Mezello
+
+**Plan • Cook • Shop**
+
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.1** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+
+## Version 0.0.1 includes
+
+- Home overview and weekly meal planner with breakfast, lunch and dinner slots.
+- Starter recipe library with search, filters, favourites, ingredients and cooking methods.
+- Add recipes to specific days and meal types.
+- Automatically combined shopping list based on the weekly plan.
+- Household serving adjustment (adults and children) that scales ingredient quantities.
+- Pantry tracking; matching pantry quantities are deducted from the shopping list.
+- Manual supermarket selection: Coles, Woolworths, Aldi, IGA or Other.
+- Optional weekly budget target. No prices are fabricated.
+- Manual grocery and pantry items.
+- Local persistence and JSON export/import.
+- PWA manifest and service worker for offline app-shell support.
+
+## iPhone setup
+
+1. Open the deployed site in Safari on iPhone.
+2. Tap Share.
+3. Choose Add to Home Screen.
+4. Open Mezello from the new Home Screen icon.
+
+Open the app once while online. The app shell is then cached for subsequent offline use. Food photography loads from Unsplash and may need a connection until cached.
+
+## GitHub Pages deployment
+
+The repository includes a Pages workflow. In GitHub, open Settings → Pages and set Build and deployment → Source to GitHub Actions if it is not already selected. Pushes to main then publish the static PWA. No build step or package manager is required.
+
+## Data and integration boundaries in 0.0.1
+
+- Meal plans, pantry data and preferences are stored in this browser using localStorage.
+- No sign-in, cloud sync or Supabase connection is configured yet.
+- Supermarket selection is a preference only. There is no live product feed, price comparison or trolley integration in this release.
+- Shopping quantities are calculated from recipe data and household size. No live basket price is claimed.
+- Initial household values are sample defaults and can be changed in Settings.
+
+Export a JSON backup from Settings → Your data before clearing browser data or changing devices.
+
+## Project structure
+
+- index.html — PWA shell and iPhone metadata.
+- styles.css — mobile-first Mezello design system.
+- app.js — app state, meal planning, recipes, pantry and shopping-list logic.
+- manifest.webmanifest — install metadata.
+- sw.js — offline app-shell caching and image runtime caching.
+- assets/mezello-icon.svg — PWA icon artwork.
+- .github/workflows/pages.yml — GitHub Pages deployment.
+
+## Release
+
+**0.0.1 — Foundation build.** This release is a useful, testable single-device application. Cloud accounts, household sharing, live supermarket prices, direct cart integrations and nutrition data are future milestones, not included features.

@@ -1,0 +1,14 @@
+{
+  "id":"./",
+  "name":"Mezello — Plan, Cook, Shop",
+  "short_name":"Mezello",
+  "description":"A calmer way to plan meals, cook and organise your grocery list.",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"portrait",
+  "background_color":"#f7f1df",
+  "theme_color":"#f7f1df",
+  "categories":["food","lifestyle","productivity"],
+  "icons":[{"src":"./assets/mezello-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f1df">
+<meta name="description" content="Mezello helps you plan meals, cook with confidence and shop with a clear list.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mezello">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/mezello-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/mezello-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=0.0.1">
+<title>Mezello — Plan • Cook • Shop</title>
+</head>
+<body>
+<div class="app-frame">
+<header class="topbar">
+<button class="brand-lockup" data-view="home" aria-label="Mezello home">
+<span class="brand-pot" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M28 10c-5-7 5-7 1-13M38 11c-4-7 6-8 2-14" transform="translate(0 14)" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M22 23h20l-2 4H24z" fill="currentColor"/><path d="M11 28c-4 0-7 3-7 6s3 6 7 6h4c2 10 9 16 18 16s16-6 18-16h4c4 0 7-3 7-6s-3-6-7-6h-7c-3-3-9-5-15-5s-12 2-15 5z" fill="currentColor"/><path d="M46 31c-1 8-3 13-7 17" fill="none" stroke="#f7f1df" stroke-width="2" stroke-linecap="round"/><path d="M22 59h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+<span class="brand-type">Mezello</span><span class="version-pill">0.0.1</span>
+</button>
+<button class="icon-button" data-view="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 0 0-1.9.2 1.7 1.7 0 0 0-.8 1.5v.2H9v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.1l-.2.1-1.8-3.1.2-.1a1.7 1.7 0 0 0 .7-1.8 1.7 1.7 0 0 0-1.4-1.2h-.2v-3.6h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.1-1.8l-.1-.2 1.8-3.1.2.1a1.7 1.7 0 0 0 1.8-.1 1.7 1.7 0 0 0 1-1.5V3h6.1v.2a1.7 1.7 0 0 0 .9 1.5 1.7 1.7 0 0 0 1.9-.1l.2-.1 1.8 3.1-.2.2a1.7 1.7 0 0 0-.2 1.8 1.7 1.7 0 0 0 1.5 1h.2v3.6h-.2a1.7 1.7 0 0 0-1.7.8Z"/></svg></button>
+</header>
+<main id="app-view" class="screen" tabindex="-1"></main>
+<nav class="tabbar" aria-label="Main navigation">
+<button class="tab active" data-view="home"><span class="tab-icon" data-icon="home"></span><span>Home</span></button>
+<button class="tab" data-view="plan"><span class="tab-icon" data-icon="calendar"></span><span>Plan</span></button>
+<button class="tab" data-view="recipes"><span class="tab-icon" data-icon="book"></span><span>Recipes</span></button>
+<button class="tab" data-view="shop"><span class="tab-icon" data-icon="cart"></span><span>Shop</span></button>
+<button class="tab" data-view="pantry"><span class="tab-icon" data-icon="jar"></span><span>Pantry</span></button>
+</nav>
+<div id="modal-root"></div><div id="toast-root" class="toast-root" aria-live="polite"></div>
+</div>
+<script src="./app.js?v=0.0.1" defer></script>
+</body></html>
