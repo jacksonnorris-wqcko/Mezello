@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.0.4', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.0.5', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths','Aldi','IGA','Other'];
 const categories=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Frozen','Other'];

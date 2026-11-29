@@ -32,3 +32,9 @@
 - Reworked the Mezello saucepan mark as a clean, consistent SVG.
 - Replaced the custom settings glyph with a simpler, balanced gear icon.
 - Kept the app's existing on-device storage key and saved-data structure.
+
+## 0.0.5 — Approved primary logo
+
+- Replaced the recreated header icon and separate wordmark text with the original horizontal Mezello brand lock-up from the approved identity board.
+- Added the logo image to the offline app-shell cache.
+- Kept the existing on-device storage key unchanged.

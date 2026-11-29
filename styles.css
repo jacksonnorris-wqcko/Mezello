@@ -64,3 +64,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .settings-cog{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .topbar>.icon-button{width:46px;height:46px;flex:0 0 46px}
 .topbar>.icon-button:active{transform:scale(.96)}
+
+/* 0.0.5 — approved primary horizontal Mezello logo */
+.brand-lockup{gap:7px;min-width:0;flex:0 1 auto}
+.brand-lockup-image{display:block;width:clamp(138px,42vw,176px);height:auto;max-height:54px;object-fit:contain;flex:0 1 auto}
+@media(max-width:360px){.brand-lockup-image{width:clamp(126px,40vw,145px);max-height:46px}}

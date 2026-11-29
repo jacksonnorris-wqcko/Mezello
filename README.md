@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.4** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.5** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -74,3 +74,7 @@ Mezello's core planning flow is intended to work in this order:
 6. Allow meal swaps and regenerate the list and estimate.
 
 Budget fit must be based on store-specific, dated price data. Items without a verified price must be clearly marked as unpriced; the app must not invent a total or silently treat an unknown item as free. A store price catalogue and broader recipe library are prerequisites for a trustworthy budget optimiser.
+
+## Version 0.0.5 brand asset
+
+The top navigation now uses the original approved horizontal Mezello logo lock-up (pot symbol, wordmark and Plan • Cook • Shop tagline), rather than a recreated icon and text. The asset is included in the service-worker precache for offline display.
