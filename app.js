@@ -64,7 +64,7 @@ function normalizeState(candidate){
  const checked=candidate.checked&&typeof candidate.checked==='object'&&!Array.isArray(candidate.checked)?Object.fromEntries(Object.entries(candidate.checked).filter(([key,value])=>typeof key==='string'&&typeof value==='boolean')):{};
  const dinnerCount=[3,5,7].includes(Number(candidate.dinnerCount))?Number(candidate.dinnerCount):base.dinnerCount;
  const planGenerationCount=Number.isFinite(Number(candidate.planGenerationCount))?Math.max(0,Math.floor(Number(candidate.planGenerationCount))):0;
- const lastGeneratedPlan=candidate.lastGeneratedPlan&&typeof candidate.lastGeneratedPlan==='object'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(candidate.lastGeneratedPlan.weekStart||'')?{weekStart:candidate.lastGeneratedPlan.weekStart,builtAt:typeof candidate.lastGeneratedPlan.builtAt==='string'?candidate.lastGeneratedPlan.builtAt:'',dinnerCount:[3,5,7].includes(Number(candidate.lastGeneratedPlan.dinnerCount))?Number(candidate.lastGeneratedPlan.dinnerCount):dinnerCount,recipeIds:Array.isArray(candidate.lastGeneratedPlan.recipeIds)?candidate.lastGeneratedPlan.recipeIds.filter(id=>typeof id==='string'):[],budget:String(candidate.lastGeneratedPlan.budget??''),supermarket:stores.includes(candidate.lastGeneratedPlan.supermarket)?candidate.lastGeneratedPlan.supermarket:''}:null;
+ const lastGeneratedPlan=candidate.lastGeneratedPlan&&typeof candidate.lastGeneratedPlan==='object'&&/^\d{4}-\\d{2}-\\d{2}$/.test(candidate.lastGeneratedPlan.weekStart||'')?{weekStart:candidate.lastGeneratedPlan.weekStart,builtAt:typeof candidate.lastGeneratedPlan.builtAt==='string'?candidate.lastGeneratedPlan.builtAt:'',dinnerCount:[3,5,7].includes(Number(candidate.lastGeneratedPlan.dinnerCount))?Number(candidate.lastGeneratedPlan.dinnerCount):dinnerCount,recipeIds:Array.isArray(candidate.lastGeneratedPlan.recipeIds)?candidate.lastGeneratedPlan.recipeIds.filter(id=>typeof id==='string'):[],budget:String(candidate.lastGeneratedPlan.budget??''),supermarket:stores.includes(candidate.lastGeneratedPlan.supermarket)?candidate.lastGeneratedPlan.supermarket:''}:null;
  return {...base,...candidate,version:VERSION,dinnerCount,planGenerationCount,lastGeneratedPlan,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
 }
 function loadState(){
@@ -190,7 +190,7 @@ function renderShop(){
   ? '<p class="sync-meta">Built '+(state.lastGeneratedPlan.builtAt?new Date(state.lastGeneratedPlan.builtAt).toLocaleDateString('en-AU',{day:'numeric',month:'short'}):'for this week')+' · '+dinners.length+' dinners · '+items.length+' items to buy</p>'
   : '<p class="sync-meta">'+dinners.length+' dinners currently in your meal plan · '+items.length+' items to buy</p>';
  return '<div class="page-title-row"><div><p class="eyebrow">FROM PLAN TO BASKET</p><h1>Shopping list</h1><p class="subtle">One tidy list for the week ahead.</p></div><button class="icon-button" data-action="add-shop-item" aria-label="Add item">'+icon('plus')+'</button></div>'+
- '<div class="plan-sync-card"><div><p class="eyebrow">CONNECTED TO YOUR MEAL PLAN</p><h2>'+(generated?'Your plan is in the basket.':'Your list follows your plan.')+'</h2>'+plannedSummary+'<p class="sync-note">Change or swap a dinner in Plan and this list recalculates automatically.</p></div><button class="secondary-btn" data-view="plan">Review plan</button></div>'+
+ '<div class="plan-sync-card"><div><p class="eyebrow">CONNECTED TO YOUR MEAL PLAN</p><h2>'+(generated?'Your plan is on the list.':'Your list follows your plan.')+'</h2>'+plannedSummary+'<p class="sync-note">Change or swap a dinner in Plan and this list recalculates automatically.</p></div><button class="secondary-btn" data-view="plan">Review plan</button></div>'+
  '<div class="shop-intro"><p class="eyebrow">YOUR WEEKLY SHOP</p><h2>'+left+' things to pick up.</h2><p>'+done+' of '+items.length+' checked off · '+servings()+' household servings per recipe</p></div>'+
  '<p class="eyebrow">CHOOSE WHERE YOU SHOP</p><div class="store-row">'+stores.map(s=>'<button class="store-chip '+(state.supermarket===s?'active':'')+'" data-action="set-store" data-store="'+s+'">'+(s==='Aldi'?'ALDI':s)+'</button>').join('')+'</div>'+
  '<div class="notice"><span>ⓘ</span><span>'+(state.supermarket?'Shopping at '+esc(state.supermarket)+'. ':'Choose a supermarket above. ')+(state.budgetEnabled&&state.budget?'Your $'+Number(state.budget).toFixed(0)+' budget is saved as a target. ':'')+'Price matching is not connected yet, so this list shows ingredients and quantities but no verified basket total.</span></div>'+
@@ -272,7 +272,7 @@ function submitBudgetPlan(form){
  view='plan';
  closeModal();
  render();
- showToast(count+' dinners added to your week. Shopping list updated.');
+ showToast(count+' dinners added. Shopping list refreshed with '+refreshedItems.length+' items.');
 }
 
 function openSwapMealModal(date,type){

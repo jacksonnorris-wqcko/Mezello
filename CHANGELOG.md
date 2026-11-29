@@ -57,3 +57,9 @@
 - Merges manual grocery entries into matching recipe ingredients where the name and unit match.
 - Expanded the dinner recipe library with seven additional meals.
 - Preserved the existing on-device storage key.
+
+### 0.0.7 follow-up
+
+- Corrected generated-week metadata validation so the Shop tab retains its generated-plan context after the app is reopened.
+- Clarified the Shop banner wording: it reflects the plan in the list, not a supermarket trolley.
+- Confirmation toast now reports the number of refreshed shopping items.
