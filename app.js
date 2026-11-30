@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.0.7', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.0.8', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths','Aldi','IGA','Other'];
 const categories=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Frozen','Other'];
@@ -405,11 +405,22 @@ document.addEventListener('keydown',e=>{
  }
 });
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-   if(!window.__mezelloReloaded){window.__mezelloReloaded=true;window.location.reload();}
-  });
+ let updateCheckPending=false;
+ const checkForAppUpdate=()=>{
+  if(updateCheckPending||!navigator.onLine)return;
+  updateCheckPending=true;
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+   .then(reg=>reg.update().catch(()=>{}))
+   .catch(()=>{})
+   .finally(()=>{updateCheckPending=false;});
+ };
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!window.__mezelloReloaded){window.__mezelloReloaded=true;window.location.reload();}
+ });
+ window.addEventListener('load',checkForAppUpdate,{once:true});
+ window.addEventListener('online',checkForAppUpdate);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')checkForAppUpdate();
  });
 }
 render();

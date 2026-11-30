@@ -63,3 +63,10 @@
 - Corrected generated-week metadata validation so the Shop tab retains its generated-plan context after the app is reopened.
 - Clarified the Shop banner wording: it reflects the plan in the list, not a supermarket trolley.
 - Confirmation toast now reports the number of refreshed shopping items.
+
+## 0.0.8 — update delivery repair
+
+- Bumped the app shell and service-worker cache to 0.0.8.
+- Checks for an updated service worker on initial launch, when the app returns to the foreground, and when connectivity returns.
+- Keeps automatic activation and reload when a new service worker takes control.
+- The Pages workflow stamps each deployment commit into the shell URLs and cache name, so releases use a fresh cache namespace.
