@@ -23,7 +23,12 @@ const photos={
   "sausage-white-bean-stew": "https://tirrakitchen.com/cdn-cgi/image/fit%3Dcontain%2Cwidth%3D768%2Cquality%3D80%2Cformat%3Dauto/assets/images/1769706965987-7cs8h7ir.webp",
   "beef-bulgogi-rice-bowls": "https://schmackhaftesleben.de/assets/images/1767121510118-5f3yyfzl.jpg",
   "chicken-katsu-rice": "https://www.cookerru.com/wp-content/uploads/2020/08/chicken-katsu-curry-1-recipe-new.jpg",
-    };
+"sesame-beef-udon": "https://www.arise-app.com/images/dishes/en/udon-noodles-with-beef-and-vegetable-stirfry-1suere.webp",
+"chicken-souvlaki-pita-plates": "https://storefront-prod.de.picnicinternational.com/static/images/recipes/448b9f317049a0cc93e88f0dedd580db0d32615a6bb358d5918f790eb9e94036/filled-600x600.webp",
+"lemon-garlic-prawn-linguine": "https://itsonly.recipes/images/recipeimages/shrimp-scampi-pasta.webp",
+"turkey-stuffed-capsicums": "https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/uwpikkubaoen16xv2ipm",
+"chicken-fried-rice": "https://opitogol.com/wp-content/uploads/2024/09/Receita-de-Arroz-Frito-com-Frango.jpg",
+"lamb-chickpea-tagine": "https://i0.wp.com/www.gastrosenses.com/wp-content/uploads/2017/11/Moroccan-Lamb-Tagine-1.jpg?quality=100&ssl=1&strip=all"};
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
  const diets=[...new Set(dietary.concat(dietary.includes('Vegan')?['Vegetarian','Pescatarian']:dietary.includes('Vegetarian')?['Pescatarian']:[]))];
