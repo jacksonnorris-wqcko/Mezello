@@ -73,3 +73,15 @@ The app now collects budget, supermarket and dinner count (3, 5 or 7), generates
 - Breakfast and lunch pickers are restricted to matching meal types.
 - Build My Plan filters dinners by selected preference and validates that enough matching choices exist before replacing the current dinner plan.
 - Recipe details display common allergens declared by the recipe ingredients and warn users to check product labels and cross-contact.
+
+## 0.2.0 — Intelligent meal planning
+
+- Generate breakfast, lunch and dinner recipes independently, with 0–7 of each meal type.
+- Spread selected meals across the current week.
+- Apply dietary preferences and comma-separated ingredient exclusions to generated meals and recipe swaps.
+- Avoid duplicate recipes within each meal type in the same week.
+- Lock and unlock individual meals; locked recipes remain in place during regeneration.
+- Swap breakfast, lunch or dinner with a recipe matching the active dietary settings.
+- Copy the current week to the following week, including lock status, with replacement confirmation if the destination week already contains meals.
+- The shopping list includes every planned meal type and refreshes after generation, swap, removal, copy or household-size changes.
+- Keep budget as a target only; price-based optimisation is not part of this release.

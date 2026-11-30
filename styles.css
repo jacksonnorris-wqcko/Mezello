@@ -115,3 +115,15 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .recipe-allergen-panel small{display:block;font-size:10px;line-height:1.45;color:var(--muted)}
 .recipe-photo{height:145px}
 @media(min-width:440px){.recipe-photo{height:160px}}
+
+/* 0.2.0 — full-week meal planning */
+.planner-count-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.planner-count-grid .form-field{min-width:0}
+.planner-count-grid select{width:100%;min-width:0}
+.planner-lock-note{display:grid;gap:4px;padding:12px 13px;border-radius:13px;background:#edf0e5;color:var(--deep);font-size:11px}
+.planner-lock-note strong{font-size:12px}
+.planner-lock-note span{color:var(--muted);line-height:1.4}
+.phase2-week-actions{justify-content:space-between;gap:10px;margin:12px 0}
+.phase2-week-actions .subtle{font-size:11px}
+.slot-actions .locked-meal{background:#e8ecdd;color:var(--olive);border-color:rgba(62,75,50,.18)}
+@media(max-width:390px){.planner-count-grid{grid-template-columns:1fr}.slot-actions{gap:4px}.slot-actions .btn-small{padding:0 7px;font-size:10px}}

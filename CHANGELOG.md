@@ -80,3 +80,16 @@
 - Build My Plan filters the dinner pool by selected dietary preference and validates enough matching recipes exist before replacing the current plan.
 - Recipe details show dietary labels and common declared ingredient allergens with a warning to check packaged labels and cross-contact.
 - Preserved the existing local storage key and the existing saved recipe IDs.
+
+## 0.2.0 — Intelligent full-week planning
+
+- The planner can generate breakfasts, lunches and dinners independently, up to seven of each per week.
+- Meal dates are spread across the week; recipe selection avoids duplicates within each meal type.
+- Dietary preferences and comma-separated ingredient exclusions are applied to all generated meal types.
+- Individual locked meals remain in place during regeneration.
+- Breakfast, lunch and dinner slots all support swapping; swaps are checked against the active dietary preference and ingredient exclusions.
+- Users can lock and unlock any planned meal.
+- Added copy-to-next-week with confirmation before replacing an existing future week.
+- The shopping list aggregates every planned meal type and still scales quantities to the household and deducts pantry stock.
+- Preserved the existing local storage key and recipe IDs.
+- Budget amounts remain targets until verified supermarket pricing is integrated.
