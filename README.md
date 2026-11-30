@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.5.1** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.0** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -93,7 +93,7 @@ Mezello checks for a service-worker update on launch, when the PWA returns to th
 
 ## Version 0.1.0 — Recipe library
 
-The app contains 72 recipes across 24 breakfasts, 24 lunches and 24 dinners. Every record has a unique photo URL, serving count, cook time, ingredients and quantities, aisle categories, method steps, dietary tags and a list of common allergens declared in its ingredients. Search and filters cover meal type and dietary needs. Meal pickers offer only recipes appropriate to the selected slot, and Build My Plan filters the dinner selection by the saved dietary preference.
+The app contains 176 recipes across 24 breakfasts, 76 lunches and 76 dinners. Every record has a unique photo URL, serving count, cook time, ingredients and quantities, aisle categories, method steps, dietary tags and a list of common allergens declared in its ingredients. Search and filters cover meal type and dietary needs. Meal pickers offer only recipes appropriate to the selected slot, and Build My Plan filters the dinner selection by the saved dietary preference.
 
 Dietary tags describe the ingredients listed in the recipe. They are not a medical or allergen-safety guarantee. Check exact packaged-product labels, advisory statements and kitchen cross-contact, particularly for allergies and coeliac disease.
 
@@ -120,3 +120,10 @@ Mezello includes indicative grocery guide prices, editable on-device prices, loc
 Use **Find lower-cost meals** in the Plan screen after connecting price data. Mezello searches candidate recipe ingredients at the selected retailer, then tests swaps against the whole weekly basket. It keeps locked meals, dietary filters, ingredient exclusions, household scaling and pantry deductions. It prefers fewer unpriced items, then a lower whole-pack subtotal. A basket is called within or over budget only when every required line has a confident product and pack-size match.
 
 The optimiser uses a limited candidate pool and a two-pass greedy search; it does not guarantee the mathematically cheapest possible week. Partial subtotals are not budget guarantees.
+
+
+## Version 0.6.0 — Expanded lunch and dinner library
+- Added 52 new lunches and 52 new dinners, taking the library from 72 to 176 recipes.
+- Every new recipe includes ingredient quantities, aisle categories, method steps, cook time, servings, dietary tags and declared common allergens.
+- Added separate lunch and dinner data modules so the original 72 recipe IDs and saved plans remain unchanged.
+- Added a branded photo placeholder for new dishes that do not yet have an individually matched photograph; existing dish photography is not reused for unrelated meals.
