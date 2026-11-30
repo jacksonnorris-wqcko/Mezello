@@ -23,9 +23,7 @@ const photos={
   "sausage-white-bean-stew": "https://tirrakitchen.com/cdn-cgi/image/fit%3Dcontain%2Cwidth%3D768%2Cquality%3D80%2Cformat%3Dauto/assets/images/1769706965987-7cs8h7ir.webp",
   "beef-bulgogi-rice-bowls": "https://schmackhaftesleben.de/assets/images/1767121510118-5f3yyfzl.jpg",
   "chicken-katsu-rice": "https://www.cookerru.com/wp-content/uploads/2020/08/chicken-katsu-curry-1-recipe-new.jpg",
-  "beef-enchilada-skillet": "https://strecipes.com/wp-content/uploads/2025/01/Cheesy-Chicken-Enchilada-Casserole.webp",
-  "baked-gnocchi-spinach-mozzarella": "https://hips.hearstapps.com/hmg-prod/images/delish-221129-creamypestobakedgnocchichickenskillet-095-ls-1670270390.jpg?crop=0.6668181818181819xw%3A1xh%3Bcenter%2Ctop"
-};
+    };
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
  const diets=[...new Set(dietary.concat(dietary.includes('Vegan')?['Vegetarian','Pescatarian']:dietary.includes('Vegetarian')?['Pescatarian']:[]))];
