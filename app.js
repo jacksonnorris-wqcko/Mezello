@@ -422,7 +422,7 @@ function copyShoppingList(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>showToast('Shopping list copied.')).catch(fallback);else fallback();
 }
 function exportData(){
- const payload={...state,version:VERSION,exportedAt:new Date().toISOString()};
+ const payload={...state,version:VERSION,priceBook:window.MEZELLO_PRICING.exportPriceBook(),exportedAt:new Date().toISOString()};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='mezello-backup-'+dateKey(new Date())+'.json';
@@ -435,9 +435,9 @@ function importData(file){
  const reader=new FileReader();
  reader.onload=()=>{
   try{
-   const next=normalizeState(JSON.parse(reader.result));
+   const raw=JSON.parse(reader.result),next=normalizeState(raw);
    if(!window.confirm('Restore this backup? It will replace the meal plan, pantry and preferences currently saved on this iPhone.'))return;
-   state=next;loadWarning='';save();activeDate=state.weekStart;render();showToast(storageState==='ready'?'Backup restored.':'Backup loaded, but this device could not save it.');
+   state=next;if(raw.priceBook)window.MEZELLO_PRICING.importPriceBook(raw.priceBook);loadWarning='';save();activeDate=state.weekStart;render();showToast(storageState==='ready'?'Backup restored.':'Backup loaded, but this device could not save it.');
   }catch(error){showToast('That backup is invalid or incomplete. Your current data has not been changed.');}
  };
  reader.onerror=()=>showToast('The backup file could not be opened.');
@@ -446,6 +446,104 @@ function importData(file){
 function openLocalPriceBook(){
  const items=window.MEZELLO_PRICING.listPriceItems();
  openModal(modalTop('Grocery price book')+'<p class="subtle">Enter a price per kilogram, litre or item. Guide prices can be edited and stay on this device.</p><form id="price-book-form">'+items.map(i=>'<div class="field-row"><label for="price-'+safeId(i.id)+'">'+esc(i.name)+' <small>('+esc(i.unitLabel)+')</small></label><input id="price-'+safeId(i.id)+'" name="'+esc(i.id)+'" type="number" min="0" step="0.01" value="'+(i.price==null?'':Number(i.price).toFixed(2))+'"></div>').join('')+'<div class="inline-actions"><button class="primary-btn" type="submit">Save prices</button><button class="quiet-btn" type="button" data-action="close-modal">Cancel</button></div></form>');
+}
+function optimiseCurrentWeekForBudget(){
+ const pricing=window.MEZELLO_PRICING,budget=state.budgetEnabled?Number(state.budget):0;
+ if(!Number.isFinite(budget)||budget<=0){showToast('Set a weekly grocery budget first.');openBudgetPlanModal();return;}
+ const slots=getMeals().map(x=>({key:x.date+'|'+x.type,type:x.type,recipeId:x.recipe.id}));
+ if(!slots.length){showToast('Build your weekly meal plan before optimising.');setView('plan');return;}
+ const locked=new Set(state.mealLocks||[]),types=[...new Set(slots.map(x=>x.type))],candidates={};
+ types.forEach(type=>{const ids=new Set(slots.filter(x=>x.type===type).map(x=>x.recipeId));const ranked=eligibleRecipes(type).slice().sort((a,b)=>{const ac=ids.has(a.id),bc=ids.has(b.id);if(ac!==bc)return ac?-1:1;const ab=a.tags.includes('Budget'),bb=b.tags.includes('Budget');if(ab!==bb)return ab?-1:1;return a.time-b.time;});candidates[type]=ranked.slice(0,10);ids.forEach(id=>{const r=recipeById(id);if(r&&!candidates[type].some(x=>x.id===id))candidates[type].push(r);});});
+ const evaluate=plan=>pricing.estimate(shoppingItems(plan)),result=pricing.optimisePlan(state.plan,slots,candidates,locked,evaluate,2);
+ const improved=result.changes.length>0&&(result.after.unpricedCount<result.before.unpricedCount||(result.after.unpricedCount===result.before.unpricedCount&&result.after.total<result.before.total-.005));
+ if(improved){state.plan=result.plan;state.checked={};if(state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart){state.lastGeneratedPlan.recipeIds=getMeals().map(x=>x.recipe.id);state.lastGeneratedPlan.builtAt=new Date().toISOString();}save();}
+ render();showToast(improved?result.changes.length+' meal swaps reduced the estimated basket to 
+ const vb=e.target.closest('[data-view]');if(vb){setView(vb.dataset.view);return;}
+ const rb=e.target.closest('[data-recipe]');if(rb&&!e.target.closest('[data-action]')){openRecipe(rb.dataset.recipe);return;}
+ const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
+ if(a==='close-modal')closeModal();
+ else if(a==='backdrop-close'&&e.target===b)closeModal();
+ else if(a==='select-day'){activeDate=b.dataset.date;setView('plan');}
+ else if(a==='shift-week'){state.weekStart=addDays(state.weekStart,Number(b.dataset.direction)*7);activeDate=state.weekStart;save();render();}
+ else if(a==='add-meal')openMealModal(b.dataset.date||activeDate,b.dataset.type||'Dinner');
+ else if(a==='swap-meal')openSwapMealModal(b.dataset.date,b.dataset.type||'Dinner');
+ else if(a==='configure-budget-plan')openBudgetPlanModal();
+ else if(a==='remove-meal'){const key=b.dataset.date+'|'+b.dataset.type;if(state.mealLocks.includes(key)){showToast('Unlock this meal before removing it.');return;}delete state.plan[key];state.checked={};save();render();showToast('Meal removed. Shopping list updated.');}
+ else if(a==='toggle-lock'){const key=b.dataset.date+'|'+b.dataset.type;if(state.mealLocks.includes(key)){state.mealLocks=state.mealLocks.filter(x=>x!==key);showToast('Meal unlocked.');}else if(state.plan[key]){state.mealLocks.push(key);showToast('Meal locked in place.');}state.mealLocks=[...new Set(state.mealLocks)];save();render();}
+ else if(a==='repeat-week')repeatCurrentWeek();
+ else if(a==='edit-local-prices')openLocalPriceBook();
+ else if(a==='optimise-budget')optimiseCurrentWeekForBudget();
+ else if(a==='filter-recipes'){recipeFilter=b.dataset.filter;render();}
+ else if(a==='filter-meal-type'){recipeMealFilter=b.dataset.filter;render();}
+ else if(a==='filter-diet'){recipeDietFilter=b.dataset.filter;render();}
+ else if(a==='clear-recipe-filters'){recipeFilter='All';recipeMealFilter='All';recipeDietFilter='Any';searchQuery='';render();}
+ else if(a==='favorite'){const id=b.dataset.id;if(!id)return;state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):state.favorites.concat(id);save();if(modalRoot.innerHTML)openRecipe(id);else{const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}}
+ else if(a==='set-store'){state.supermarket=b.dataset.store;save();render();showToast('Shopping store set to '+state.supermarket+'.');}
+ else if(a==='add-pantry')openPantryModal();
+ else if(a==='remove-pantry'){state.pantry=state.pantry.filter(p=>p.id!==b.dataset.id);save();render();showToast('Pantry item removed.');}
+ else if(a==='add-shop-item')openShopItemModal();
+ else if(a==='copy-list')copyShoppingList();
+ else if(a==='clear-checked'){state.checked={};save();render();showToast('Checked items cleared.');}
+ else if(a==='export-data')exportData();
+ else if(a==='import-data')document.getElementById('import-file').click();
+ else if(a==='add-recipe-to-plan'){const id=b.dataset.id,recipe=recipeById(id);closeModal();openMealModal(activeDate,recipe?recipe.mealType:'Dinner',id);}
+}
+document.addEventListener('click',handleClick);
+document.addEventListener('submit',e=>{if(e.target.id==='price-book-form'){e.preventDefault();const v={};new FormData(e.target).forEach((x,k)=>v[k]=x);window.MEZELLO_PRICING.savePriceBook(v);closeModal();render();showToast('Local grocery prices saved.');}if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}});
+document.addEventListener('input',e=>{if(e.target.id==='recipe-search'){searchQuery=e.target.value;const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}});
+document.addEventListener('change',e=>{
+ if(e.target.dataset.checkKey){state.checked[e.target.dataset.checkKey]=e.target.checked;save();render();}
+ if(e.target.id==='adults'||e.target.id==='children'){state.household[e.target.id]=Math.max(0,Math.min(20,Number(e.target.value)||0));save();render();showToast('Household updated.');}
+ if(e.target.id==='budget-enabled'){state.budgetEnabled=e.target.checked;save();render();}
+ if(e.target.id==='budget-value'){state.budget=e.target.value;save();}
+ if(e.target.id==='default-store'){state.supermarket=e.target.value;save();showToast('Shopping preference saved.');}
+ if(e.target.id==='price-postcode'){const postcode=window.MEZELLO_PRICING.getPostcode(e.target.value);state.postcode=postcode;save();if(e.target.value&&!postcode)showToast('Enter a valid 4-digit Australian postcode.');else showToast('Pricing postcode saved.');}
+ if(e.target.id==='diet-default'){state.dietaryPreference=dietOptions.includes(e.target.value)?e.target.value:'Any';save();showToast('Dietary preference saved.');}
+ if(e.target.id==='import-file'){importData(e.target.files[0]);e.target.value='';}
+});
+function updateConnectionStatus(){
+ const el=document.getElementById('connection-status');if(!el)return;
+ const offline=!navigator.onLine,failed=storageState==='error';
+ el.classList.toggle('offline',offline);el.classList.toggle('problem',failed);
+ el.textContent=failed?'Not saving':offline?'Offline':'Online';
+ el.setAttribute('aria-label',failed?'Local save problem':offline?'Offline mode':'Online');
+ el.title=failed?'Check Settings and make a backup.':offline?'Your saved data remains available on this device.':'Connected. Changes are saved locally.';
+}
+window.addEventListener('online',()=>{updateConnectionStatus();showToast('You’re back online.');});
+window.addEventListener('offline',()=>{updateConnectionStatus();showToast('Offline mode. Your saved data remains on this iPhone.');});
+document.addEventListener('keydown',e=>{
+ const dialog=modalRoot.querySelector('[role="dialog"]');if(!dialog)return;
+ if(e.key==='Escape'){e.preventDefault();closeModal();return;}
+ if(e.key==='Tab'){
+  const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="file"]),select:not([disabled]),textarea:not([disabled])')];
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
+if('serviceWorker' in navigator){
+ let updateCheckPending=false;
+ const checkForAppUpdate=()=>{
+  if(updateCheckPending||!navigator.onLine)return;
+  updateCheckPending=true;
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+   .then(reg=>reg.update().catch(()=>{}))
+   .catch(()=>{})
+   .finally(()=>{updateCheckPending=false;});
+ };
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!window.__mezelloReloaded){window.__mezelloReloaded=true;window.location.reload();}
+ });
+ window.addEventListener('load',checkForAppUpdate,{once:true});
+ window.addEventListener('online',checkForAppUpdate);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')checkForAppUpdate();
+ });
+}
+render();
+if(loadWarning)showToast(loadWarning);
+})();+result.after.total.toFixed(2)+'.':'No lower-cost swaps found using your current local price book.');
 }
 function handleClick(e){
  const vb=e.target.closest('[data-view]');if(vb){setView(vb.dataset.view);return;}
