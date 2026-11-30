@@ -102,3 +102,8 @@ Dietary tags describe the ingredients listed in the recipe. They are not a medic
 Choose how many breakfasts, lunches and dinners to plan independently. Mezello spreads those meals through the week, honours dietary preferences and excluded ingredients, avoids repeats within a meal type, supports locks and swaps for every meal slot, and can copy the current plan to the following week. The combined shopping list includes every planned meal type and continues to scale quantities to the household and deduct pantry stock.
 
 Weekly budget amounts remain user-set targets. Store price matching and verified budget optimisation are not available in this release.
+
+
+### 0.2.0 compatibility note
+
+Existing 0.1.0 local data retains its saved dinner count when upgraded. Users can choose zero dinners as part of a breakfast-and-lunch-only weekly plan.

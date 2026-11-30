@@ -93,3 +93,5 @@
 - The shopping list aggregates every planned meal type and still scales quantities to the household and deducts pantry stock.
 - Preserved the existing local storage key and recipe IDs.
 - Budget amounts remain targets until verified supermarket pricing is integrated.
+
+- Upgrade migration preserves the saved dinner count from 0.1.0; zero dinners is also a supported selection.
