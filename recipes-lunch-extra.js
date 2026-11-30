@@ -54,7 +54,10 @@ const photos={
 "lemon-dill-salmon-potato":"https://img.hellofresh.com/hellofresh_s3/image/5fc10264c14b8004ad49a6fd-d4b0af30-244f4e50.jpg",
 "mango-black-rice-tofu":"https://gastroplant.com/wp-content/uploads/2019/07/1405_Vegan-Poke-Bowl_550.jpg",
 "chicken-broccoli-grain-bowl":"https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/trahzjjif7sfxlv1jnpq"
-};
+,
+"caprese-white-bean-pasta": "https://4.bp.blogspot.com/-T4yfbXjdU-Y/V5qmm-VudkI/AAAAAAAAEu8/oeJFarmULt8lDafb4a0fzV2jg9jDEnq1gCLcB/s1600/caprese-salad-6.jpg",
+"crispy-fish-taco-bowl": "https://cdn.buchderrezepte.de/images/5274b3ed-9b51-479e-840d-b35b3e6abf43_3758f6c5.webp",
+"thai-peanut-tempeh-slaw": "https://cdn.sanity.io/images/egdbfcmw/production/e2f05e6e7c62212934610ce8f5a4c2a1819a27b7-1024x1024.png?h=600&rect=0%2C128%2C1024%2C768&w=800"};
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
  const diets=[...new Set(dietary.concat(dietary.includes('Vegan')?['Vegetarian','Pescatarian']:dietary.includes('Vegetarian')?['Pescatarian']:[]))];
