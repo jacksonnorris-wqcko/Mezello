@@ -182,7 +182,7 @@ function priceSummaryCard(estimate){
  const fit=estimate.complete&&budget>0;
  const budgetMarkup=fit?'<span class="price-budget-state '+(estimate.total<=budget?'within':'over')+'">'+(estimate.total<=budget?'Within budget target':'Over target by $'+(estimate.total-budget).toFixed(2))+'</span>':(budget>0?'<span class="price-budget-state incomplete">Budget not confirmed</span>':'');
  const amount=estimate.complete?'$'+estimate.total.toFixed(2):'$'+estimate.total.toFixed(2)+' partial';
- const locationNote=estimate.retailer==='coles'?(state.postcode?'Nearest Coles store for '+state.postcode:'Default Coles online location'):'Woolworths online catalogue prices';
+ const locationNote=estimate.retailer==='coles'?(state.postcode?'Nearest Coles store for '+state.postcode:'Coles default store prices'):'Woolworths online catalogue prices';
  return '<article class="price-store-card '+(state.supermarket===estimate.retailerName?'selected':'')+'"><div class="price-store-head"><strong>'+estimate.retailerName+'</strong>'+(state.supermarket===estimate.retailerName?'<span class="price-selected-label">Selected</span>':'')+'</div><div class="price-total">'+amount+'</div><div class="price-match-meta">'+estimate.matchedCount+' / '+estimate.lineCount+' ingredients matched'+(estimate.unpricedCount?' · '+estimate.unpricedCount+' to review':'')+'</div>'+budgetMarkup+'<small>'+locationNote+'</small></article>';
 }
 function renderPriceBreakdown(estimate){
@@ -198,7 +198,7 @@ function renderPriceIntelligence(items){
  }
  const coles=pricing.estimate(items,'coles',state.postcode),woolworths=pricing.estimate(items,'woolworths',state.postcode);
  const updated=[coles.latestFetchedAt,woolworths.latestFetchedAt].filter(Boolean).sort().pop();
- return '<section class="price-intelligence-card"><div class="price-intelligence-title"><div><p class="eyebrow">COLES + WOOLWORTHS</p><h2>Weekly basket estimate</h2></div><span class="price-connection-state connected">Connected</span></div>'+
+ return '<section class="price-intelligence-card"><div class="price-intelligence-title"><div><p class="eyebrow">COLES + WOOLWORTHS</p><h2>Weekly basket estimate</h2></div><span class="price-connection-state connected">Key saved</span></div>'+
  '<div class="price-store-grid">'+priceSummaryCard(coles)+priceSummaryCard(woolworths)+'</div>'+
  '<div class="price-refresh-row"><div><strong>'+(count?count+' new price searches':'Prices are cached')+'</strong><small>One provider credit per uncached search · 24-hour local cache</small></div><button class="secondary-btn" data-action="refresh-prices" '+(!items.length?'disabled':'')+'>'+(count?'Find / update prices':'Check prices')+'</button></div>'+
  '<small class="price-source-note">Last price data: '+(updated?new Date(updated).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'not checked yet')+'. '+(state.postcode?'Postcode '+esc(state.postcode)+' is used for Coles nearest-store lookup. ':'Add a postcode in Settings for local Coles store pricing. ')+'Woolworths values are online catalogue prices, not confirmed local shelf prices.</small>'+
