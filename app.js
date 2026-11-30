@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.3.0', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.4.0', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths'];
 const dietOptions=['Any','Vegetarian','Vegan','Pescatarian','Gluten-free','Dairy-free','Egg-free','Nut-free','Low-carb','High-protein'];
@@ -116,7 +116,7 @@ function renderPlan(){
  return '<div class="page-title-row"><div><p class="eyebrow">MAKE ROOM FOR GOOD FOOD</p><h1>Meal planner</h1><p class="subtle">Breakfast, lunch and dinner, organised around your household.</p></div><button class="icon-button" data-action="add-meal" aria-label="Add meal">'+icon('plus')+'</button></div>'+
  '<div class="week-controls"><button class="circle-btn" data-action="shift-week" data-direction="-1">‹</button><strong>'+weekLabel(state.weekStart)+'</strong><button class="circle-btn" data-action="shift-week" data-direction="1">›</button></div>'+
  '<section class="budget-plan-card compact"><div><p class="eyebrow">WEEKLY PLAN BUILDER</p><h2>'+(state.budgetEnabled&&state.budget?'$'+Number(state.budget).toFixed(0)+' budget target':'Build your week')+'</h2><p>'+(state.budgetEnabled&&state.supermarket?esc(state.supermarket)+' · '+counts.Breakfast+' breakfasts · '+counts.Lunch+' lunches · '+counts.Dinner+' dinners':'Choose meals for all three parts of the day.')+'</p></div><button class="secondary-btn" data-action="configure-budget-plan">Build / edit week</button><small>Budget fit cannot be confirmed until supermarket prices are connected.</small></section>'+
- '<div class="week-controls phase2-week-actions"><span class="subtle">'+weekMeals.length+' meals planned · '+state.mealLocks.filter(key=>dates.includes(key.split('|')[0])).length+' locked</span><button class="quiet-btn btn-small" data-action="repeat-week">Copy to next week</button></div>'+
+ '<div class="week-controls phase2-week-actions"><span class="subtle">'+weekMeals.length+' meals planned · '+state.mealLocks.filter(key=>dates.includes(key.split('|')[0])).length+' locked</span><div class="inline-actions"><button class="quiet-btn btn-small" data-action="repeat-week">Copy to next week</button><button class="secondary-btn btn-small" data-action="optimise-budget">Find lower-cost meals</button></div></div>'+
  '<div class="week-strip">'+dates.map(d=>'<button class="day-chip '+(d===activeDate?'selected ':'')+(Object.keys(state.plan).some(k=>k.indexOf(d+'|')===0)?'has-meal':'')+'" data-action="select-day" data-date="'+d+'"><small>'+weekday(d,true)+'</small><strong>'+parseDate(d).getDate()+'</strong></button>').join('')+'</div>'+
  '<div class="day-heading"><div><p class="eyebrow">'+weekday(activeDate,false).toUpperCase()+'</p><h2>'+longDate(activeDate)+'</h2></div><button class="text-link" data-action="add-meal">+ Add meal</button></div>'+
  '<div class="slot-list">'+meals.map(m=>m.recipe?'<div class="slot-card">'+image(m.recipe.image,m.recipe.name)+'<span><h3>'+esc(m.recipe.name)+'</h3><small>'+m.type+' · '+m.recipe.time+' min · '+m.recipe.level+'</small></span><div class="slot-actions"><button class="quiet-btn btn-small" data-action="swap-meal" data-date="'+activeDate+'" data-type="'+m.type+'">Swap</button><button class="quiet-btn btn-small '+(m.locked?'locked-meal':'')+'" data-action="toggle-lock" data-date="'+activeDate+'" data-type="'+m.type+'">'+(m.locked?'Locked':'Lock')+'</button><button class="icon-button" data-action="remove-meal" data-date="'+activeDate+'" data-type="'+m.type+'" aria-label="Remove '+m.type+'">'+icon('trash')+'</button></div></div>':'<button class="slot-add" data-action="add-meal" data-type="'+m.type+'"><span>＋</span> Add '+m.type.toLowerCase()+'</button>').join('')+'</div>'+
@@ -489,6 +489,66 @@ async function testPriceConnection(){
  try{showToast('Testing Coles and Woolworths…');const results=await pricing.testConnection(state.postcode);render();showToast('Connected: '+results.map(r=>r.retailer==='coles'?'Coles':'Woolworths').join(' and ')+'.');}
  catch(error){showToast(error.message||'Could not test the pricing connection.');}
 }
+async function optimiseCurrentWeekForBudget(){
+ const pricing=window.MEZELLO_PRICING,retailer=String(state.supermarket||'Coles').toLowerCase(),budget=state.budgetEnabled?Number(state.budget):0;
+ if(!pricing.hasKey()){showToast('Connect price data in Settings before optimising.');setView('settings');return;}
+ if(!['coles','woolworths'].includes(retailer)){showToast('Choose Coles or Woolworths in Shopping first.');setView('shop');return;}
+ if(!Number.isFinite(budget)||budget<=0){showToast('Set a weekly grocery budget first.');openBudgetPlanModal();return;}
+ const slots=getMeals().map(item=>({key:item.date+'|'+item.type,type:item.type,recipeId:item.recipe.id}));
+ if(!slots.length){showToast('Build your weekly meal plan before optimising.');setView('plan');return;}
+ const locked=new Set(state.mealLocks||[]);
+ const types=[...new Set(slots.map(slot=>slot.type))],candidatesByType={};
+ types.forEach(type=>{
+  const currentIds=new Set(slots.filter(slot=>slot.type===type).map(slot=>slot.recipeId));
+  const ranked=eligibleRecipes(type).slice().sort((a,b)=>{
+   const aCurrent=currentIds.has(a.id),bCurrent=currentIds.has(b.id);
+   if(aCurrent!==bCurrent)return aCurrent?-1:1;
+   const aBudget=a.tags.includes('Budget'),bBudget=b.tags.includes('Budget');
+   if(aBudget!==bBudget)return aBudget?-1:1;
+   return a.time-b.time||a.name.localeCompare(b.name);
+  });
+  const pool=ranked.slice(0,10);
+  currentIds.forEach(id=>{const current=recipeById(id);if(current&&!pool.some(item=>item.id===id))pool.push(current);});
+  candidatesByType[type]=pool;
+ });
+ const searchMap=new Map();
+ Object.values(candidatesByType).flat().forEach(recipe=>recipe.ingredients.forEach(ingredient=>{
+  const name=String(ingredient[0]).trim(),key=name.toLowerCase();
+  if(name&&!searchMap.has(key))searchMap.set(key,{name,qty:ingredient[1],remaining:ingredient[1],unit:ingredient[2],category:ingredient[3]});
+ }));
+ shoppingItems().forEach(item=>{const key=item.name.toLowerCase();if(!searchMap.has(key))searchMap.set(key,item);});
+ const searchItems=[...searchMap.values()],calls=pricing.estimateRefreshCalls(searchItems,state.postcode,[retailer],false);
+ const storeName=retailer==='coles'?'Coles':'Woolworths';
+ if(!window.confirm('Look up '+searchItems.length+' unique ingredients for '+storeName+'?\\n\\nAbout '+calls+' new product searches / provider credits may be used. Results are cached for 24 hours. Mezello will test lower-cost recipe swaps while keeping locked meals and dietary filters.'))return;
+ try{
+  showToast('Gathering '+storeName+' product prices…');
+  const refreshed=await pricing.refresh(searchItems,state.postcode,[retailer],false);
+  const evaluate=plan=>pricing.estimate(shoppingItems(plan),retailer,state.postcode);
+  const result=pricing.optimisePlan(state.plan,slots,candidatesByType,locked,evaluate,2);
+  const improved=result.changes.length>0&&(
+   result.after.unpricedCount<result.before.unpricedCount||
+   (result.after.unpricedCount===result.before.unpricedCount&&result.after.total<result.before.total-0.005)
+  );
+  if(improved){
+   state.plan=result.plan;state.checked={};
+   if(state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart){
+    state.lastGeneratedPlan.recipeIds=getMeals().map(item=>item.recipe.id);
+    state.lastGeneratedPlan.builtAt=new Date().toISOString();
+   }
+   save();
+  }
+  render();
+  const after=result.after,matched=after.matchedCount+'/'+after.lineCount;
+  if(!improved){
+   showToast(refreshed.failed?'Some price searches failed. No better plan was found.':'No lower-cost swaps found in the available recipe pool. '+after.unpricedCount+' items still need a price match.');
+  }else if(after.complete){
+   const statusText=after.total<=budget?'within your $'+budget.toFixed(2)+' target':'$'+(after.total-budget).toFixed(2)+' over your target';
+   showToast(result.changes.length+' meal swaps found. '+storeName+' basket: $'+after.total.toFixed(2)+' · '+statusText+'.');
+  }else{
+   showToast(result.changes.length+' swaps improved price coverage. $'+after.total.toFixed(2)+' is a partial subtotal; '+after.unpricedCount+' lines remain unpriced ('+matched+'). Budget fit is not confirmed.');
+  }
+ }catch(error){showToast(error.message||'Price optimisation failed.');}
+}
 function handleClick(e){
  const vb=e.target.closest('[data-view]');if(vb){setView(vb.dataset.view);return;}
  const rb=e.target.closest('[data-recipe]');if(rb&&!e.target.closest('[data-action]')){openRecipe(rb.dataset.recipe);return;}
@@ -507,6 +567,7 @@ function handleClick(e){
  else if(a==='save-price-key')savePriceKeyFromSettings();
  else if(a==='forget-price-key'){window.MEZELLO_PRICING.clearKey();render();showToast('Pricing key removed from this device.');}
  else if(a==='test-price-key')testPriceConnection();
+ else if(a==='optimise-budget')optimiseCurrentWeekForBudget();
  else if(a==='filter-recipes'){recipeFilter=b.dataset.filter;render();}
  else if(a==='filter-meal-type'){recipeMealFilter=b.dataset.filter;render();}
  else if(a==='filter-diet'){recipeDietFilter=b.dataset.filter;render();}

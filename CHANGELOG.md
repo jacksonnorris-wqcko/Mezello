@@ -110,3 +110,13 @@
 - Limited the app's supermarket choices to Coles and Woolworths.
 - Preserved the existing local-storage key and saved meal-plan structure.
 - The API key is not included in backup exports. Direct browser use is intended for private testing only; a public multi-user release needs a server-side key proxy and retailer data-use review.
+
+## 0.4.0 — Price-aware meal selection
+
+- Added a price-aware recipe-swap optimiser for the current weekly plan.
+- The optimiser searches the selected retailer only, confirms estimated provider credits before making calls, and reuses 24-hour cached results.
+- Candidate recipes follow current dietary preferences and exclusions; locked meals are never swapped.
+- Candidate choices are evaluated against the full combined shopping basket, including pantry deductions and manual shopping lines.
+- The optimiser prefers fewer unpriced items, then a lower whole-pack basket subtotal, and applies up to two greedy passes.
+- Complete baskets can be compared with the saved weekly budget target. Partial subtotals remain explicitly incomplete and are never described as within budget.
+- The algorithm searches a limited candidate pool; it does not guarantee a global minimum or budget fit.

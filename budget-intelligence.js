@@ -81,8 +81,39 @@ function estimate(items,retailer,postcode){
  const matched=lines.filter(line=>line.status==='matched'),unpriced=lines.filter(line=>line.status!=='matched'),total=Math.round(matched.reduce((sum,line)=>sum+line.lineTotal,0)*100)/100,dates=matched.map(line=>line.fetchedAt).filter(Boolean).sort();
  return {retailer,retailerName:LABELS[retailer],total,matchedCount:matched.length,unpricedCount:unpriced.length,lineCount:lines.length,complete:lines.length>0&&unpriced.length===0,lines,latestFetchedAt:dates[dates.length-1]||'',postcode:getPostcode(postcode)};
 }
+function isBetterEstimate(candidate,current){
+ if(!candidate||!current)return false;
+ if(candidate.unpricedCount!==current.unpricedCount)return candidate.unpricedCount<current.unpricedCount;
+ return candidate.total<current.total-0.005;
+}
+function optimisePlan(plan,slots,candidatesByType,lockedKeys,evaluate,maxPasses=2){
+ const next={...plan},locked=new Set(lockedKeys||[]),baseline=evaluate(next);
+ let current=baseline;
+ for(let pass=0;pass<Math.max(1,Math.min(4,Number(maxPasses)||2));pass++){
+  let changed=false;
+  for(const slot of slots||[]){
+   if(!slot||!slot.key||!slot.type||locked.has(slot.key))continue;
+   const currentId=next[slot.key];
+   if(!currentId)continue;
+   let bestId=currentId,bestEstimate=current;
+   for(const candidate of candidatesByType[slot.type]||[]){
+    if(!candidate||!candidate.id||candidate.id===currentId)continue;
+    const alreadyUsed=Object.entries(next).some(([key,id])=>key!==slot.key&&key.endsWith('|'+slot.type)&&id===candidate.id);
+    if(alreadyUsed)continue;
+    const trial={...next,[slot.key]:candidate.id};
+    const trialEstimate=evaluate(trial);
+    if(isBetterEstimate(trialEstimate,bestEstimate)){bestId=candidate.id;bestEstimate=trialEstimate;}
+   }
+   if(bestId!==currentId){next[slot.key]=bestId;current=bestEstimate;changed=true;}
+  }
+  if(!changed)break;
+ }
+ const changes=(slots||[]).filter(slot=>slot&&plan[slot.key]!==next[slot.key]).map(slot=>({key:slot.key,type:slot.type,from:plan[slot.key],to:next[slot.key]}));
+ const after=evaluate(next);
+ return {plan:next,before:baseline,after,changes,complete:after.complete};
+}
 function status(postcode){return {connected:hasKey(),postcode:getPostcode(postcode),cacheEntries:Object.keys(readCache()).length,retailers:LABELS,cacheTtlHours:24};}
 async function testConnection(postcode){if(!hasKey())throw new Error('Save an API.SH key first.');return await Promise.all(RETAILERS.map(async retailer=>{const entry=await searchOne(retailer,'milk',postcode,false);if(!entry.products.length)throw new Error(LABELS[retailer]+' returned no products for the test search.');return {retailer,count:entry.products.length,fetchedAt:entry.fetchedAt,location:entry.location,creditsUsed:entry.creditsUsed};}));}
 function clearPriceCache(){try{localStorage.removeItem(CACHE_STORAGE);}catch(error){}}
-window.MEZELLO_PRICING={retailers:RETAILERS.map(id=>({id,name:LABELS[id]})),hasKey,getKey,setKey,clearKey,getPostcode,status,uniqueQueries,estimateRefreshCalls,refresh,testConnection,estimate,estimateItem,clearPriceCache,cacheTtlHours:24};
+window.MEZELLO_PRICING={retailers:RETAILERS.map(id=>({id,name:LABELS[id]})),hasKey,getKey,setKey,clearKey,getPostcode,status,uniqueQueries,estimateRefreshCalls,refresh,testConnection,estimate,estimateItem,optimisePlan,clearPriceCache,cacheTtlHours:24};
 })();

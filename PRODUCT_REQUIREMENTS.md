@@ -99,3 +99,15 @@ The app now collects budget, supermarket and dinner count (3, 5 or 7), generates
 - Only mark a basket as within or over budget when every required line is priced with a compatible pack size. Partial totals must remain explicitly incomplete.
 - Commercial/public release requires a secure server-side key proxy and review of source retailer terms and data-use permissions.
 - Next intelligence milestone: price-aware recipe selection and swap search against a fully matched basket.
+
+## 0.4.0 — Price-aware meal selection
+
+- Search candidate ingredients at the chosen retailer only.
+- Candidate recipes use active dietary preference and ingredient exclusions.
+- Locked meals are immutable during optimisation.
+- Evaluate whole-pack basket cost for the full plan, pantry-deducted ingredients and manual shopping lines.
+- Use up to ten candidates per planned meal type plus current selections; run up to two greedy swap passes.
+- Prefer fewer unpriced shopping lines, then a lower matched basket subtotal.
+- Require a complete price match before claiming a plan is within or over the budget target.
+- Report partial subtotals and unmatched lines separately; unmatched ingredients are never treated as zero cost.
+- This heuristic is not a global optimisation guarantee.
