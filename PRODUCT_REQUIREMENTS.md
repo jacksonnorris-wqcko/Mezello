@@ -66,7 +66,7 @@ The app now collects budget, supermarket and dinner count (3, 5 or 7), generates
 
 ## 0.1.0 — Recipe content foundation
 
-- 72 recipes across 24 breakfasts, 24 lunches and 24 dinners.
+- 176 recipes across 24 breakfasts, 76 lunches and 76 dinners, including 52 new lunches and 52 new dinners in version 0.6.0.
 - Each recipe has a distinct photo URL, ingredient quantities and aisle categories, method, servings, time, dietary attributes and common ingredient-allergen flags.
 - Supported dietary preferences: vegetarian, vegan, pescatarian, gluten-free, dairy-free, egg-free, nut-free, low-carb and high-protein.
 - Recipe browser filters by meal type, dietary preference and lifestyle tags; search covers names, descriptions and ingredients.
