@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.0** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.0** includes the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -25,7 +25,7 @@ Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.0*
 3. Choose Add to Home Screen.
 4. Open Mezello from the new Home Screen icon.
 
-Open the app once while online. The app shell is then cached for subsequent offline use. Food photography loads from Unsplash and may need a connection until cached.
+Open the app once while online. The app shell is then cached for subsequent offline use. Recipe photography loads remotely and may need a connection until cached. New recipe cards with no individually matched image show a branded photo-coming-soon placeholder rather than an unrelated meal.
 
 ## GitHub Pages deployment
 
