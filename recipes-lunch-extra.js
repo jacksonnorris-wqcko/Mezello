@@ -38,7 +38,7 @@ const photos={
 "lemon-herb-prawn-couscous":"https://assets.ichkoche.at/image/17/165904.jpg?twic=v1%2Ffocus%3D50px50p%2Fcover%3D1200x630&v=2",
 "edamame-avocado-soba":"https://cdn.foodfaithfitness.com/uploads/2023/06/Feature1_Sesame-Soba-Noodles-1024x1536.jpg",
 "beetroot-hummus-chicken-wrap":"https://www.arise-app.com/images/dishes/pt/wrap-de-frango-com-pasta-de-beterraba-113yb0.webp",
-"italian-chopped-chickpea-salad":"https://cdn.babyseo.ai/images/foodshot.ai/mediterranean-food-photography/mediterranean-bowl-takeout-delivery.webp",
+"italian-chopped-chickpea-salad": "https://images.themodernproper.com/production/posts/2022/Chickpea-Salad_7.jpg?auto=format&dm=1659449867&fit=crop&q=82&s=1cb22466c9844668d43c1e83a78cc52&w=1200",
 "eggplant-parm-sandwich":"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/eggplant_parm_hero.jpg"
 ,
 "cauliflower-hummus-pita":"https://images.pexels.com/photos/6543757/pexels-photo-6543757.jpeg?auto=compress&cs=tinysrgb&w=900",
