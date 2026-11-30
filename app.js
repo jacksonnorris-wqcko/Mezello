@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.6.0', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.6.1', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths'];
 const dietOptions=['Any','Vegetarian','Vegan','Pescatarian','Gluten-free','Dairy-free','Egg-free','Nut-free','Low-carb','High-protein'];
