@@ -58,7 +58,7 @@ const photos={
 "caprese-white-bean-pasta": "https://4.bp.blogspot.com/-T4yfbXjdU-Y/V5qmm-VudkI/AAAAAAAAEu8/oeJFarmULt8lDafb4a0fzV2jg9jDEnq1gCLcB/s1600/caprese-salad-6.jpg",
 "crispy-fish-taco-bowl": "https://cdn.buchderrezepte.de/images/5274b3ed-9b51-479e-840d-b35b3e6abf43_3758f6c5.webp",
 "thai-peanut-tempeh-slaw": "https://cdn.sanity.io/images/egdbfcmw/production/e2f05e6e7c62212934610ce8f5a4c2a1819a27b7-1024x1024.png?h=600&rect=0%2C128%2C1024%2C768&w=800",
-"curried-chickpea-jacket-potato": "https://cdn.sanity.io/images/tdld5dwk/production/0e3e37eba8993a25a3216886bdfe1f9d800d83f5-1200x1800.jpg?auto=format&h=500&rect=0%2C300%2C1200%2C1200&w=500",
+"curried-chickpea-jacket-potato": "https://stockedfood.com/cdn/shop/articles/Chickpea_Baked_Potato_1x1_a1ba1ab2-d196-43da-a2ba-9c10a217ac88.jpg?v=1771602573&width=1200",
 "spicy-lentil-sweet-potato-soup": "https://itsonly.recipes/images/recipeimages/lentil-and-sweet-potato-soup.webp"};
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
