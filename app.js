@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const VERSION='0.4.0', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.5.0', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths'];
 const dietOptions=['Any','Vegetarian','Vegan','Pescatarian','Gluten-free','Dairy-free','Egg-free','Nut-free','Low-carb','High-protein'];
@@ -192,17 +192,8 @@ function renderPriceBreakdown(estimate){
  ).join('')+'</div>';
 }
 function renderPriceIntelligence(items){
- const pricing=window.MEZELLO_PRICING,status=pricing.status(state.postcode),count=pricing.estimateRefreshCalls(items,state.postcode,['coles','woolworths'],false);
- if(!status.connected){
-  return '<section class="price-intelligence-card"><div class="price-intelligence-title"><div><p class="eyebrow">COLES + WOOLWORTHS</p><h2>Price intelligence</h2></div><span class="price-connection-state disconnected">Not connected</span></div><p>Connect a pricing data key to search real product prices, match pack sizes and estimate your weekly basket.</p><button class="secondary-btn" data-view="settings">Set up price data</button><small>Prices are not estimated until a provider connection is configured.</small></section>';
- }
- const coles=pricing.estimate(items,'coles',state.postcode),woolworths=pricing.estimate(items,'woolworths',state.postcode);
- const updated=[coles.latestFetchedAt,woolworths.latestFetchedAt].filter(Boolean).sort().pop();
- return '<section class="price-intelligence-card"><div class="price-intelligence-title"><div><p class="eyebrow">COLES + WOOLWORTHS</p><h2>Weekly basket estimate</h2></div><span class="price-connection-state connected">Key saved</span></div>'+
- '<div class="price-store-grid">'+priceSummaryCard(coles)+priceSummaryCard(woolworths)+'</div>'+
- '<div class="price-refresh-row"><div><strong>'+(count?count+' new price searches':'Prices are cached')+'</strong><small>One provider credit per uncached search · 24-hour local cache</small></div><button class="secondary-btn" data-action="refresh-prices" '+(!items.length?'disabled':'')+'>'+(count?'Find / update prices':'Check prices')+'</button></div>'+
- '<small class="price-source-note">Last price data: '+(updated?new Date(updated).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'not checked yet')+'. '+(state.postcode?'Postcode '+esc(state.postcode)+' is used for Coles nearest-store lookup. ':'Add a postcode in Settings for local Coles store pricing. ')+'Woolworths values are online catalogue prices, not confirmed local shelf prices.</small>'+
- '<details class="price-breakdown"><summary>View product matches and basket calculation</summary>'+renderPriceBreakdown(coles)+renderPriceBreakdown(woolworths)+'</details></section>';
+ const p=window.MEZELLO_PRICING,e=p.estimate(items),budget=state.budgetEnabled?Number(state.budget):0;
+ return '<section class="price-intelligence-card"><div class="price-intelligence-title"><div><p class="eyebrow">MEZELLO PRICE BOOK</p><h2>Weekly basket estimate</h2></div><span class="price-connection-state disconnected">Planning estimate</span></div><div class="price-store-grid"><article class="price-store-card selected"><strong>Household estimate</strong><div class="price-total">$'+e.total.toFixed(2)+'</div><div class="price-match-meta">'+e.matchedCount+' / '+e.lineCount+' ingredients estimated'+(e.unpricedCount?' · '+e.unpricedCount+' need a price':'')+'</div>'+(budget?'<span class="price-budget-state incomplete">'+(e.complete?(e.total<=budget?'Within budget target':'Over target by $'+(e.total-budget).toFixed(2)):'Budget not confirmed')+'</span>':'')+'<small>Indicative prices, not live supermarket prices</small></article></div><div class="price-refresh-row"><div><strong>Stored on this device</strong><small>No API, account, subscription or paid requests.</small></div><button class="secondary-btn" data-action="edit-local-prices">Edit price book</button></div><small class="price-source-note">Guide prices are estimates only. Update them using your own receipts to improve accuracy.</small><details class="price-breakdown"><summary>View ingredient estimates</summary>'+renderPriceBreakdown(e)+'</details></section>';
 }
 function renderShop(){
  const items=shoppingItems(),left=items.filter(i=>!state.checked[i.key]).length,done=items.length-left;
@@ -221,7 +212,7 @@ function renderShop(){
  '<p class="eyebrow">SHOPPING AT</p><div class="store-row">'+stores.map(s=>'<button class="store-chip '+(state.supermarket===s?'active':'')+'" data-action="set-store" data-store="'+s+'">'+s+'</button>').join('')+'</div>'+
  '<div class="notice"><span>ⓘ</span><span>'+(state.supermarket?'Shopping preference: '+esc(state.supermarket)+'. ':'Choose Coles or Woolworths. ')+(state.budgetEnabled&&state.budget?'Your $'+Number(state.budget).toFixed(0)+' weekly target is saved. ':'')+'A complete basket total only appears when every line has a confident product and pack-size match.</span></div>'+
  '<div class="list-progress"><strong>'+done+' / '+items.length+' collected</strong><span>'+(items.length?Math.round(done/items.length*100):0)+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+(items.length?done/items.length*100:0)+'%"></div></div>'+
- (groups.length?groups.map(g=>'<section class="list-group"><h3>'+g.name+' <span class="group-count">'+g.items.length+'</span></h3>'+g.items.map(i=>{const p=pricing.hasKey()?pricing.estimateItem(i,retailerId,state.postcode):{status:'unmatched'};return '<div class="grocery-item '+(state.checked[i.key]?'checked':'')+'"><input type="checkbox" id="check-'+safeId(i.key)+'" data-check-key="'+esc(i.key)+'" '+(state.checked[i.key]?'checked':'')+'><label for="check-'+safeId(i.key)+'"><span>'+esc(i.name)+(i.available>0?' <small> · '+qtyText(i.available,i.unit)+' at home</small>':'')+(p.status==='matched'?'<small class="grocery-price-match">'+esc(p.productName)+' · '+p.packs+' × $'+p.price.toFixed(2)+'</small>':'')+'</span><small>'+qtyText(i.remaining,i.unit)+(p.status==='matched'?'<strong class="grocery-line-total">$'+p.lineTotal.toFixed(2)+'</strong>':'')+'</small></label></div>';}).join('')+'</section>').join(''):'<div class="empty-state"><strong>Your list is clear.</strong>Add meals to your plan and the ingredients will appear here. Pantry items are deducted automatically.</div>')+
+ (groups.length?groups.map(g=>'<section class="list-group"><h3>'+g.name+' <span class="group-count">'+g.items.length+'</span></h3>'+g.items.map(i=>{const p=pricing.estimateItem(i);return '<div class="grocery-item '+(state.checked[i.key]?'checked':'')+'"><input type="checkbox" id="check-'+safeId(i.key)+'" data-check-key="'+esc(i.key)+'" '+(state.checked[i.key]?'checked':'')+'><label for="check-'+safeId(i.key)+'"><span>'+esc(i.name)+(i.available>0?' <small> · '+qtyText(i.available,i.unit)+' at home</small>':'')+(p.status==='matched'?'<small class="grocery-price-match">'+esc(p.productName)+' · '+p.packs+' × $'+p.price.toFixed(2)+'</small>':'')+'</span><small>'+qtyText(i.remaining,i.unit)+(p.status==='matched'?'<strong class="grocery-line-total">$'+p.lineTotal.toFixed(2)+'</strong>':'')+'</small></label></div>';}).join('')+'</section>').join(''):'<div class="empty-state"><strong>Your list is clear.</strong>Add meals to your plan and the ingredients will appear here. Pantry items are deducted automatically.</div>')+
  '<div class="inline-actions" style="margin-top:22px"><button class="secondary-btn" data-action="copy-list" style="flex:1">'+icon('copy')+' Copy list</button><button class="quiet-btn" data-action="clear-checked">Clear checked</button></div>';
 }
 function safeId(s){return String(s).replace(/[^a-z0-9]/gi,'-');}
@@ -234,23 +225,14 @@ function renderPantry(){
  '<div class="notice" style="margin-top:18px"><span>✦</span><span>Update quantities after cooking or shopping to keep your list useful. Pantry tracking is saved on this device and used when building your shopping list.</span></div><button class="secondary-btn btn-full" data-view="recipes">Find recipes from your pantry</button>';
 }
 function renderSettings(){
- const priceStatus=window.MEZELLO_PRICING.status(state.postcode);
  return '<div class="page-title-row"><div><p class="eyebrow">MAKE MEZELLO YOURS</p><h1>Settings</h1><p class="subtle">A few details help plan the right amount.</p></div></div>'+
- '<section class="settings-block"><p class="eyebrow">DEVICE STATUS</p><h3>'+(navigator.onLine?'You’re online':'You’re offline')+'</h3><p class="subtle">Meal plans, pantry items and preferences are stored on this iPhone. You can keep using Mezello offline after the app has loaded once while connected.</p><p class="settings-footnote">'+(storageState==='error'?'Mezello cannot currently confirm that changes are being saved. Export or restore a backup before clearing browser data.':'Your latest changes are saved on this device. Cloud sync is not enabled in this release.')+'</p></section>'+
- '<section class="settings-block"><p class="eyebrow">YOUR HOUSEHOLD</p><h3>Who are we cooking for?</h3><div class="field-row"><label for="adults">Adults</label><input id="adults" type="number" min="0" max="20" step="1" value="'+Number(state.household.adults)+'"></div><div class="field-row"><label for="children">Children</label><input id="children" type="number" min="0" max="20" step="1" value="'+Number(state.household.children)+'"></div><p class="settings-footnote">Recipe quantities are scaled to '+servings()+' total servings. Adjust these numbers whenever plans change.</p></section>'+
- '<section class="settings-block"><p class="eyebrow">DIETARY PREFERENCE</p><h3>What should Mezello look for?</h3><div class="field-row"><label for="diet-default">Preferred diet</label><select id="diet-default">'+dietOptions.map(d=>'<option value="'+d+'" '+((state.dietaryPreference||'Any')===d?'selected':'')+'>'+(d==='Any'?'No preference':d)+'</option>').join('')+'</select></div><p class="settings-footnote">Used by Build My Plan. For allergies and coeliac disease, check exact packaged-product labels and cross-contact.</p></section>'+
- '<section class="settings-block price-settings-block"><p class="eyebrow">BUDGET INTELLIGENCE</p><h3>Connect Coles and Woolworths prices</h3><p class="subtle">'+(priceStatus.connected?'Pricing key saved on this iPhone.':'Connect a data provider to search real product prices, specials and pack sizes.')+'</p>'+
- '<div class="field-row"><label for="price-postcode">Postcode for Coles store pricing</label><input id="price-postcode" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 2500" value="'+esc(state.postcode||'')+'"></div>'+
- '<div class="form-field"><label for="price-api-key">API.SH key</label><input id="price-api-key" type="password" autocomplete="off" placeholder="'+(priceStatus.connected?'Key saved on this device · enter a new key to replace':'Paste your API.SH key')+'"></div>'+
- '<div class="inline-actions"><button class="primary-btn btn-small" data-action="save-price-key">Save key</button><button class="secondary-btn btn-small" data-action="test-price-key" '+(!priceStatus.connected?'disabled':'')+'>Test both stores</button><button class="quiet-btn btn-small" data-action="forget-price-key" '+(!priceStatus.connected?'disabled':'')+'>Forget key</button></div>'+
- '<p class="settings-footnote">API.SH is an independent data provider, not Coles or Woolworths. Its current account terms include a monthly free credit allowance; each product search uses a provider credit. Mezello caches searches for 24 hours and only refreshes prices when you ask.</p>'+
- '<p class="settings-footnote">'+(priceStatus.connected?priceStatus.cacheEntries+' cached searches on this device. ':'')+'Your key is stored in this browser on this iPhone, is not encrypted by Mezello, and is not included in backup exports or the GitHub repository. Only add your own key on a private device. A public multi-user release should use a secure server-side key proxy.</p>'+
- '<p class="settings-footnote">Coles pricing can use the nearest store to your postcode. Woolworths signed-out pricing is online catalogue pricing, not confirmed local shelf pricing.</p>'+
- '<a class="settings-external-link" href="https://api.sh/" target="_blank" rel="noopener">Create an API.SH account and key ↗</a>'+
- '<p class="settings-footnote">Before making price comparison a public commercial feature, retailer data-use permissions need a legal review or direct agreement. The provider terms do not override supermarket website terms.</p></section>'+
- '<section class="settings-block"><p class="eyebrow">GROCERY BUDGET</p><h3>Keep it flexible.</h3><div class="toggle-row"><label for="budget-enabled">Set an optional weekly target</label><input id="budget-enabled" type="checkbox" '+(state.budgetEnabled?'checked':'')+'></div><div class="field-row"><label for="budget-value">Weekly target (AUD)</label><input id="budget-value" type="number" min="0" step="5" placeholder="No limit" value="'+esc(state.budget||'')+'" '+(state.budgetEnabled?'':'disabled')+'></div><p class="settings-footnote">Budget checks use current product pack prices only when every shopping item is confidently matched. Incomplete totals are not labelled as within budget.</p></section>'+
- '<section class="settings-block"><p class="eyebrow">SHOPPING PREFERENCE</p><h3>Choose each week.</h3><div class="field-row"><label for="default-store">Preferred supermarket</label><select id="default-store"><option value="">Choose manually</option>'+stores.map(s=>'<option value="'+s+'" '+(state.supermarket===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div><p class="settings-footnote">Compare both supermarkets in the Shopping List screen.</p></section>'+
- '<section class="settings-block"><p class="eyebrow">YOUR DATA</p><h3>Saved on this device</h3><p class="subtle">Meal plans, pantry data and preferences live in this browser. Cloud accounts and cross-device syncing are not enabled yet.</p><div class="inline-actions"><button class="secondary-btn btn-small" data-action="export-data">Export backup</button><button class="quiet-btn btn-small" data-action="import-data">Import backup</button><input type="file" id="import-file" accept="application/json" hidden></div></section>'+
+ '<section class="settings-block"><p class="eyebrow">DEVICE STATUS</p><h3>'+(navigator.onLine?'You’re online':'You’re offline')+'</h3><p class="subtle">Meal plans, pantry items, preferences and grocery prices are stored on this iPhone. No cloud account or external pricing service is required.</p><p class="settings-footnote">Your latest changes are saved on this device.</p></section>'+
+ '<section class="settings-block"><p class="eyebrow">YOUR HOUSEHOLD</p><h3>Who are we cooking for?</h3><div class="field-row"><label for="adults">Adults</label><input id="adults" type="number" min="0" max="20" step="1" value="'+Number(state.household.adults)+'"></div><div class="field-row"><label for="children">Children</label><input id="children" type="number" min="0" max="20" step="1" value="'+Number(state.household.children)+'"></div><p class="settings-footnote">Recipe quantities are scaled to '+servings()+' total servings.</p></section>'+
+ '<section class="settings-block"><p class="eyebrow">DIETARY PREFERENCE</p><h3>What should Mezello look for?</h3><div class="field-row"><label for="diet-default">Preferred diet</label><select id="diet-default">'+dietOptions.map(d=>'<option value="'+d+'" '+((state.dietaryPreference||'Any')===d?'selected':'')+'>'+(d==='Any'?'No preference':d)+'</option>').join('')+'</select></div><p class="settings-footnote">For allergies and coeliac disease, check exact packaged-product labels and cross-contact.</p></section>'+
+ '<section class="settings-block price-settings-block"><p class="eyebrow">MEZELLO PRICE BOOK</p><h3>Your prices, your device.</h3><p class="subtle">Built-in indicative grocery prices can be edited using your own receipts. No API keys, accounts, subscriptions or automatic paid requests.</p><button class="secondary-btn" data-action="edit-local-prices">Manage grocery prices</button><p class="settings-footnote">Prices are stored locally in this browser and included in your device backup. These are planning estimates, not live retailer prices.</p></section>'+
+ '<section class="settings-block"><p class="eyebrow">GROCERY BUDGET</p><h3>Keep it flexible.</h3><div class="toggle-row"><label for="budget-enabled">Set an optional weekly target</label><input id="budget-enabled" type="checkbox" '+(state.budgetEnabled?'checked':'')+'></div><div class="field-row"><label for="budget-value">Weekly target (AUD)</label><input id="budget-value" type="number" min="0" step="5" placeholder="No limit" value="'+esc(state.budget||'')+'" '+(state.budgetEnabled?'':'disabled')+'></div><p class="settings-footnote">Unpriced items are never counted as free.</p></section>'+
+ '<section class="settings-block"><p class="eyebrow">SHOPPING PREFERENCE</p><h3>Choose each week.</h3><div class="field-row"><label for="default-store">Preferred supermarket</label><select id="default-store"><option value="">Choose manually</option>'+stores.map(s=>'<option value="'+s+'" '+(state.supermarket===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div></section>'+
+ '<section class="settings-block"><p class="eyebrow">YOUR DATA</p><h3>Saved on this device</h3><p class="subtle">Meal plans, pantry data, preferences and local prices live in this browser.</p><div class="inline-actions"><button class="secondary-btn btn-small" data-action="export-data">Export backup</button><button class="quiet-btn btn-small" data-action="import-data">Import backup</button><input type="file" id="import-file" accept="application/json" hidden></div></section>'+
  '<section class="settings-block"><p class="eyebrow">ABOUT MEZELLO</p><h3>Plan · Cook · Shop</h3><p class="settings-footnote">A calmer way to organise meals and groceries. Built mobile-first for iPhone.</p><p class="settings-footnote">MEZELLO · VERSION '+VERSION+'</p></section>';
 }
 function modalTop(title){return '<div class="sheet-handle"></div><div class="modal-top"><h2 id="modal-title">'+title+'</h2><button class="close-btn" data-action="close-modal" aria-label="Close">×</button></div>';}
@@ -461,93 +443,9 @@ function importData(file){
  reader.onerror=()=>showToast('The backup file could not be opened.');
  reader.readAsText(file);
 }
-async function refreshPriceData(){
- const pricing=window.MEZELLO_PRICING;
- if(!pricing.hasKey()){showToast('Add your API.SH key in Settings first.');setView('settings');return;}
- const items=shoppingItems();
- if(!items.length){showToast('Your shopping list is empty.');return;}
- const retailers=['coles','woolworths'],postcode=state.postcode;
- const calls=pricing.estimateRefreshCalls(items,postcode,retailers,false);
- if(calls===0){showToast('All current ingredient searches are fresh.');render();return;}
- if(!window.confirm('Search Coles and Woolworths for '+pricing.uniqueQueries(items).length+' shopping ingredients? This will make about '+calls+' product searches / provider credits. Results are cached for 24 hours.'))return;
- try{
-  showToast('Checking Coles and Woolworths prices…');
-  const result=await pricing.refresh(items,postcode,retailers,false);
-  render();
-  showToast(result.failed?result.success+' searches updated; '+result.failed+' need attention.':'Prices updated for both supermarkets.');
- }catch(error){showToast(error.message||'Price refresh failed.');}
-}
-function savePriceKeyFromSettings(){
- const field=document.getElementById('price-api-key');
- if(!field||!field.value.trim()){showToast('Paste your API.SH key first.');return;}
- try{window.MEZELLO_PRICING.setKey(field.value);field.value='';render();showToast('Pricing key saved on this device. Test both stores to check the connection.');}
- catch(error){showToast(error.message);}
-}
-async function testPriceConnection(){
- const pricing=window.MEZELLO_PRICING;
- if(!pricing.hasKey()){showToast('Save an API.SH key first.');return;}
- try{showToast('Testing Coles and Woolworths…');const results=await pricing.testConnection(state.postcode);render();showToast('Connected: '+results.map(r=>r.retailer==='coles'?'Coles':'Woolworths').join(' and ')+'.');}
- catch(error){showToast(error.message||'Could not test the pricing connection.');}
-}
-async function optimiseCurrentWeekForBudget(){
- const pricing=window.MEZELLO_PRICING,retailer=String(state.supermarket||'Coles').toLowerCase(),budget=state.budgetEnabled?Number(state.budget):0;
- if(!pricing.hasKey()){showToast('Connect price data in Settings before optimising.');setView('settings');return;}
- if(!['coles','woolworths'].includes(retailer)){showToast('Choose Coles or Woolworths in Shopping first.');setView('shop');return;}
- if(!Number.isFinite(budget)||budget<=0){showToast('Set a weekly grocery budget first.');openBudgetPlanModal();return;}
- const slots=getMeals().map(item=>({key:item.date+'|'+item.type,type:item.type,recipeId:item.recipe.id}));
- if(!slots.length){showToast('Build your weekly meal plan before optimising.');setView('plan');return;}
- const locked=new Set(state.mealLocks||[]);
- const types=[...new Set(slots.map(slot=>slot.type))],candidatesByType={};
- types.forEach(type=>{
-  const currentIds=new Set(slots.filter(slot=>slot.type===type).map(slot=>slot.recipeId));
-  const ranked=eligibleRecipes(type).slice().sort((a,b)=>{
-   const aCurrent=currentIds.has(a.id),bCurrent=currentIds.has(b.id);
-   if(aCurrent!==bCurrent)return aCurrent?-1:1;
-   const aBudget=a.tags.includes('Budget'),bBudget=b.tags.includes('Budget');
-   if(aBudget!==bBudget)return aBudget?-1:1;
-   return a.time-b.time||a.name.localeCompare(b.name);
-  });
-  const pool=ranked.slice(0,10);
-  currentIds.forEach(id=>{const current=recipeById(id);if(current&&!pool.some(item=>item.id===id))pool.push(current);});
-  candidatesByType[type]=pool;
- });
- const searchMap=new Map();
- Object.values(candidatesByType).flat().forEach(recipe=>recipe.ingredients.forEach(ingredient=>{
-  const name=String(ingredient[0]).trim(),key=name.toLowerCase();
-  if(name&&!searchMap.has(key))searchMap.set(key,{name,qty:ingredient[1],remaining:ingredient[1],unit:ingredient[2],category:ingredient[3]});
- }));
- shoppingItems().forEach(item=>{const key=item.name.toLowerCase();if(!searchMap.has(key))searchMap.set(key,item);});
- const searchItems=[...searchMap.values()],calls=pricing.estimateRefreshCalls(searchItems,state.postcode,[retailer],false);
- const storeName=retailer==='coles'?'Coles':'Woolworths';
- if(!window.confirm('Look up '+searchItems.length+' unique ingredients for '+storeName+'?\\n\\nAbout '+calls+' new product searches / provider credits may be used. Results are cached for 24 hours. Mezello will test lower-cost recipe swaps while keeping locked meals and dietary filters.'))return;
- try{
-  showToast('Gathering '+storeName+' product prices…');
-  const refreshed=await pricing.refresh(searchItems,state.postcode,[retailer],false);
-  const evaluate=plan=>pricing.estimate(shoppingItems(plan),retailer,state.postcode);
-  const result=pricing.optimisePlan(state.plan,slots,candidatesByType,locked,evaluate,2);
-  const improved=result.changes.length>0&&(
-   result.after.unpricedCount<result.before.unpricedCount||
-   (result.after.unpricedCount===result.before.unpricedCount&&result.after.total<result.before.total-0.005)
-  );
-  if(improved){
-   state.plan=result.plan;state.checked={};
-   if(state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart){
-    state.lastGeneratedPlan.recipeIds=getMeals().map(item=>item.recipe.id);
-    state.lastGeneratedPlan.builtAt=new Date().toISOString();
-   }
-   save();
-  }
-  render();
-  const after=result.after,matched=after.matchedCount+'/'+after.lineCount;
-  if(!improved){
-   showToast(refreshed.failed?'Some price searches failed. No better plan was found.':'No lower-cost swaps found in the available recipe pool. '+after.unpricedCount+' items still need a price match.');
-  }else if(after.complete){
-   const statusText=after.total<=budget?'within your $'+budget.toFixed(2)+' target':'$'+(after.total-budget).toFixed(2)+' over your target';
-   showToast(result.changes.length+' meal swaps found. '+storeName+' basket: $'+after.total.toFixed(2)+' · '+statusText+'.');
-  }else{
-   showToast(result.changes.length+' swaps improved price coverage. $'+after.total.toFixed(2)+' is a partial subtotal; '+after.unpricedCount+' lines remain unpriced ('+matched+'). Budget fit is not confirmed.');
-  }
- }catch(error){showToast(error.message||'Price optimisation failed.');}
+function openLocalPriceBook(){
+ const items=window.MEZELLO_PRICING.listPriceItems();
+ openModal(modalTop('Grocery price book')+'<p class="subtle">Enter a price per kilogram, litre or item. Guide prices can be edited and stay on this device.</p><form id="price-book-form">'+items.map(i=>'<div class="field-row"><label for="price-'+safeId(i.id)+'">'+esc(i.name)+' <small>('+esc(i.unitLabel)+')</small></label><input id="price-'+safeId(i.id)+'" name="'+esc(i.id)+'" type="number" min="0" step="0.01" value="'+(i.price==null?'':Number(i.price).toFixed(2))+'"></div>').join('')+'<div class="inline-actions"><button class="primary-btn" type="submit">Save prices</button><button class="quiet-btn" type="button" data-action="close-modal">Cancel</button></div></form>');
 }
 function handleClick(e){
  const vb=e.target.closest('[data-view]');if(vb){setView(vb.dataset.view);return;}
@@ -563,10 +461,7 @@ function handleClick(e){
  else if(a==='remove-meal'){const key=b.dataset.date+'|'+b.dataset.type;if(state.mealLocks.includes(key)){showToast('Unlock this meal before removing it.');return;}delete state.plan[key];state.checked={};save();render();showToast('Meal removed. Shopping list updated.');}
  else if(a==='toggle-lock'){const key=b.dataset.date+'|'+b.dataset.type;if(state.mealLocks.includes(key)){state.mealLocks=state.mealLocks.filter(x=>x!==key);showToast('Meal unlocked.');}else if(state.plan[key]){state.mealLocks.push(key);showToast('Meal locked in place.');}state.mealLocks=[...new Set(state.mealLocks)];save();render();}
  else if(a==='repeat-week')repeatCurrentWeek();
- else if(a==='refresh-prices')refreshPriceData();
- else if(a==='save-price-key')savePriceKeyFromSettings();
- else if(a==='forget-price-key'){window.MEZELLO_PRICING.clearKey();render();showToast('Pricing key removed from this device.');}
- else if(a==='test-price-key')testPriceConnection();
+ else if(a==='edit-local-prices')openLocalPriceBook();
  else if(a==='optimise-budget')optimiseCurrentWeekForBudget();
  else if(a==='filter-recipes'){recipeFilter=b.dataset.filter;render();}
  else if(a==='filter-meal-type'){recipeMealFilter=b.dataset.filter;render();}
@@ -584,7 +479,7 @@ function handleClick(e){
  else if(a==='add-recipe-to-plan'){const id=b.dataset.id,recipe=recipeById(id);closeModal();openMealModal(activeDate,recipe?recipe.mealType:'Dinner',id);}
 }
 document.addEventListener('click',handleClick);
-document.addEventListener('submit',e=>{if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}});
+document.addEventListener('submit',e=>{if(e.target.id==='price-book-form'){e.preventDefault();const v={};new FormData(e.target).forEach((x,k)=>v[k]=x);window.MEZELLO_PRICING.savePriceBook(v);closeModal();render();showToast('Local grocery prices saved.');}if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}});
 document.addEventListener('input',e=>{if(e.target.id==='recipe-search'){searchQuery=e.target.value;const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}});
 document.addEventListener('change',e=>{
  if(e.target.dataset.checkKey){state.checked[e.target.dataset.checkKey]=e.target.checked;save();render();}
