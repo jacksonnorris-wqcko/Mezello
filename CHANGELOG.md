@@ -120,3 +120,13 @@
 - The optimiser prefers fewer unpriced items, then a lower whole-pack basket subtotal, and applies up to two greedy passes.
 - Complete baskets can be compared with the saved weekly budget target. Partial subtotals remain explicitly incomplete and are never described as within budget.
 - The algorithm searches a limited candidate pool; it does not guarantee a global minimum or budget fit.
+
+
+## 0.5.0 — Offline local grocery price book
+
+- Removed the API.SH integration, API key storage, external price searches and paid-credit requests.
+- Added a built-in indicative Australian grocery price guide with editable prices stored locally on the device.
+- Added a local price-book editor and local-only basket estimates and meal-swap optimiser.
+- Added price-book export and restore with the existing JSON backup workflow.
+- Clearly labels all built-in prices as estimates, not live Coles or Woolworths shelf prices.
+- Preserved existing meal plans, recipes, pantry data and the on-device app state key.
