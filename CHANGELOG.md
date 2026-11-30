@@ -130,3 +130,11 @@
 - Added price-book export and restore with the existing JSON backup workflow.
 - Clearly labels all built-in prices as estimates, not live Coles or Woolworths shelf prices.
 - Preserved existing meal plans, recipes, pantry data and the on-device app state key.
+
+
+## 0.5.1 — Recipe photo matching
+
+- Replaced the random, position-based recipe photo assignment with an explicit recipe-ID-to-image map for all 72 recipes.
+- Matched each breakfast, lunch and dinner card to a dish-specific photograph selected for that recipe.
+- Added a validation check that every recipe has a distinct image URL.
+- Kept recipe names, ingredients, methods, saved recipe IDs, app layout and branding unchanged.
