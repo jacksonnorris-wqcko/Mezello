@@ -1,9 +1,35 @@
 (() => {
 'use strict';
+const photos={
+  "creamy-tuscan-chicken-orzo": "https://quickierecipe.com/assets/images/1735312225348-i8xsfc1k.webp",
+  "miso-glazed-cod-rice": "https://images.getrecipekit.com/20250902150004-miso-20glazed-20black-20cod-20img-203-min.jpg?aspect_ratio=1%3A1&quality=90",
+  "chicken-pesto-gnocchi-skillet": "https://hips.hearstapps.com/hmg-prod/images/delish-221129-creamypestobakedgnocchichickenskillet-095-ls-1670270390.jpg?crop=0.6668181818181819xw%3A1xh%3Bcenter%2Ctop",
+  "mushroom-spinach-stuffed-chicken": "https://itsonly.recipes/images/recipeimages/spinach-and-mushroom-stuffed-chicken-breast.webp",
+  "slow-beef-ragu-polenta": "https://us.lifewithlivia.com/2026/02/auto-draft-146.webp",
+  "barramundi-lemon-potatoes": "https://img.hellofresh.com/f_auto%2Cfl_lossy%2Ch_300%2Cq_auto%2Cw_450/hellofresh_s3/image/barramundi-a-la-sauce-au-beurre-et-au-citron-dcdcfb71.jpg",
+  "harissa-cauliflower-chickpea-tray": "https://itsonly.recipes/images/recipeimages/thumbnails/650/spiced-roasted-cauliflower-with-chickpeas.webp",
+  "chicken-enchilada-casserole": "https://strecipes.com/wp-content/uploads/2025/01/Cheesy-Chicken-Enchilada-Casserole.webp",
+  "chicken-piccata-caper-potatoes": "https://img.hellofresh.com/f_auto%2Cfl_lossy%2Cq_auto%2Cw_1200/hellofresh_s3/image/HF220704_R213_W33_FR_RFR29804256-1_MB_Main_low-036b864e.jpg",
+  "pork-eggplant-stirfry": "https://asset.oceans-nadia.com/upload/save_image/25/25dee180ec4d88078162298842e28340.jpeg?h=800&impolicy=cropwm&w=800",
+  "coconut-lime-fish-curry": "https://recipesfiber.com/wp-content/uploads/2025/03/coconut-lime-fish-curry-with-jasmine-rice.webp",
+  "spinach-ricotta-stuffed-shells-dinner": "https://itsonly.recipes/images/recipeimages/spinach-and-ricotta-stuffed-shells.webp",
+  "tofu-katsu-curry": "https://sarahsvegankitchen.com/wp-content/uploads/2024/08/Tofu-Katsu-3.jpg",
+  "lamb-rosemary-potato-casserole": "https://www.taste.com.au/images/recipes/col/2014/08/potatotopped-lamb-casserole-30159_l.jpeg",
+  "pork-schnitzel-slaw": "https://static.wixstatic.com/media/686411_f777ae50d72446339ad57b9a0c78079b~mv2.jpg/v1/fit/w_500%2Ch_500%2Cq_90/file.jpg",
+  "beef-stroganoff-egg-noodles": "https://pinchofyum.com/tachyon/Beef-Stroganoff-on-Noodles.jpg?crop_strategy=smart&resize=800%2C800",
+  "vegetable-lasagne": "https://britisheats.co.uk/content/images/2024/02/image-344.jpg",
+  "chicken-tikka-masala-rice": "https://images.ctfassets.net/19k2avo78jf9/SeSM3ajoUHoq6p57cV85X/e09996b7db0e8db0c7a28bf13acc4a03/Chicken-Tikka-Masala-Recipe.jpg?fit=fill&fm=webp&h=640&q=90&w=640",
+  "maple-mustard-salmon-tray": "https://betterhomebase.com/wp-content/uploads/2025/02/sheet-pan-maple-dijon-glazed-salmon.webp",
+  "sausage-white-bean-stew": "https://tirrakitchen.com/cdn-cgi/image/fit%3Dcontain%2Cwidth%3D768%2Cquality%3D80%2Cformat%3Dauto/assets/images/1769706965987-7cs8h7ir.webp",
+  "beef-bulgogi-rice-bowls": "https://schmackhaftesleben.de/assets/images/1767121510118-5f3yyfzl.jpg",
+  "chicken-katsu-rice": "https://www.cookerru.com/wp-content/uploads/2020/08/chicken-katsu-curry-1-recipe-new.jpg",
+  "beef-enchilada-skillet": "https://strecipes.com/wp-content/uploads/2025/01/Cheesy-Chicken-Enchilada-Casserole.webp",
+  "baked-gnocchi-spinach-mozzarella": "https://hips.hearstapps.com/hmg-prod/images/delish-221129-creamypestobakedgnocchichickenskillet-095-ls-1670270390.jpg?crop=0.6668181818181819xw%3A1xh%3Bcenter%2Ctop"
+};
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
  const diets=[...new Set(dietary.concat(dietary.includes('Vegan')?['Vegetarian','Pescatarian']:dietary.includes('Vegetarian')?['Pescatarian']:[]))];
- recipes.push({id,name,mealType:'Dinner',desc,time,serves,level:time>=40?'Moderate':'Easy',dietary:diets,tags:[...new Set([...diets,...labels])],allergens,image:'./assets/recipe-photo-pending.svg',ingredients,steps});
+ recipes.push({id,name,mealType:'Dinner',desc,time,serves,level:time>=40?'Moderate':'Easy',dietary:diets,tags:[...new Set([...diets,...labels])],allergens,image:photos[id]||'./assets/recipe-photo-pending.svg',ingredients,steps});
 }
 add('creamy-tuscan-chicken-orzo','Creamy Tuscan chicken orzo','One-pan orzo with golden chicken, spinach, sun-dried tomato and parmesan.',35,4,['High-protein'],['One pan','Family'],['Wheat','Milk'],[['Chicken breast',550,'g','Meat & Seafood'],['Orzo',300,'g','Pantry'],['Sun-dried tomatoes',60,'g','Pantry'],['Baby spinach',80,'g','Produce'],['Chicken stock',650,'ml','Pantry'],['Cream',120,'ml','Dairy & Eggs'],['Parmesan',50,'g','Dairy & Eggs'],['Garlic',2,'each','Produce']],['Brown chicken pieces in a deep pan until golden; remove briefly.','Cook garlic and sun-dried tomatoes, add orzo and stock, then simmer while stirring until tender.','Return chicken, stir through cream and spinach, cook chicken through and finish with parmesan.']);
 add('greek-lamb-kofta-traybake','Greek lamb kofta tray bake','Oregano lamb koftas roasted with potatoes, capsicum and lemon.',40,4,['Gluten-free','High-protein'],['One pan','Family'],[],[['Lamb mince',500,'g','Meat & Seafood'],['Baby potatoes',500,'g','Produce'],['Red capsicum',1,'each','Produce'],['Red onion',1,'each','Produce'],['Dried oregano',2,'tsp','Pantry'],['Ground cumin',1,'tsp','Pantry'],['Lemon',1,'each','Produce'],['Greek yoghurt',100,'g','Dairy & Eggs']],['Mix lamb with oregano, cumin, salt and pepper; shape into koftas.','Toss potatoes, capsicum and onion with olive oil and roast at 210°C for 15 minutes.','Add koftas to the tray and roast until cooked through; serve with lemon yoghurt.']);
