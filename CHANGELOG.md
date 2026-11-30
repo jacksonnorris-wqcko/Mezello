@@ -95,3 +95,18 @@
 - Budget amounts remain targets until verified supermarket pricing is integrated.
 
 - Upgrade migration preserves the saved dinner count from 0.1.0; zero dinners is also a supported selection.
+
+## 0.3.0 — Coles and Woolworths price intelligence (alpha)
+
+- Added a price-data connector for Coles and Woolworths using API.SH's structured product search endpoints.
+- Added device-local API-key setup and connection testing; the key is stored separately from the app state, backups and public repository.
+- Added an optional Australian postcode for Coles nearest-store pricing.
+- Woolworths results are explicitly labelled as signed-out online catalogue prices, not verified local shelf prices.
+- Added 24-hour local price-search caching and a preview of the number of provider searches before refreshing.
+- Added product matching by ingredient name, availability, package size and unit dimension.
+- Added pack-count calculations so basket estimates include whole packs needed, rather than only the fraction of an ingredient consumed.
+- Added Coles vs Woolworths basket comparison, per-product links, price timestamps and match counts.
+- Budget status is only shown when every shopping-list line has a confident product and compatible pack-size match; incomplete totals are labelled partial and cannot be called within budget.
+- Limited the app's supermarket choices to Coles and Woolworths.
+- Preserved the existing local-storage key and saved meal-plan structure.
+- The API key is not included in backup exports. Direct browser use is intended for private testing only; a public multi-user release needs a server-side key proxy and retailer data-use review.

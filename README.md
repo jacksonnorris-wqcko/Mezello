@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.2.0** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.3.0** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -107,3 +107,9 @@ Weekly budget amounts remain user-set targets. Store price matching and verified
 ### 0.2.0 compatibility note
 
 Existing 0.1.0 local data retains its saved dinner count when upgraded. Users can choose zero dinners as part of a breakfast-and-lunch-only weekly plan.
+
+## Version 0.3.0 — Coles and Woolworths price intelligence
+
+Mezello can connect to API.SH product search for Coles and Woolworths. Add a personal API key in Settings and, optionally, a postcode for Coles nearest-store prices. The Shop screen compares product-pack basket estimates, provides product links and labels incomplete matches. Searches are cached locally for 24 hours. The API key is stored separately on this device and is not included in backups or the repository.
+
+Woolworths prices are signed-out online catalogue prices, not confirmed physical-store shelf prices. Coles prices depend on the selected or postcode-nearest store. A complete budget status appears only when every line is confidently matched to a product with a compatible pack size. Until a secure server-side key proxy and retailer permissions review are in place, this is a private testing integration, not a production multi-user data service.

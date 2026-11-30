@@ -1,11 +1,12 @@
 // The Pages workflow stamps __BUILD_ID__ with the commit SHA on every deployment.
 // A new cache per deployment guarantees the new HTML, CSS and JavaScript are fetched.
-const CACHE_NAME='mezello-v020-__BUILD_ID__';
+const CACHE_NAME='mezello-v030-__BUILD_ID__';
 const SHELL=[
   './',
   './index.html',
   './styles.css?v=__BUILD_ID__',
   './recipes-data.js?v=__BUILD_ID__',
+  './budget-intelligence.js?v=__BUILD_ID__',
   './app.js?v=__BUILD_ID__',
   './manifest.webmanifest',
   './assets/mezello-icon.svg',

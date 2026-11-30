@@ -85,3 +85,17 @@ The app now collects budget, supermarket and dinner count (3, 5 or 7), generates
 - Copy the current week to the following week, including lock status, with replacement confirmation if the destination week already contains meals.
 - The shopping list includes every planned meal type and refreshes after generation, swap, removal, copy or household-size changes.
 - Keep budget as a target only; price-based optimisation is not part of this release.
+
+## 0.3.0 — Coles and Woolworths price intelligence alpha
+
+- Retailers in scope: Coles and Woolworths only.
+- Product catalogue lookup uses API.SH structured search endpoints; no retailer login or personal retailer credentials are stored.
+- API key is stored in a separate device-local setting and excluded from backup exports and source code.
+- Coles nearest-store price lookup accepts an Australian postcode.
+- Woolworths signed-out catalogue prices are labelled as online prices; postcode does not imply physical-store pricing.
+- Cache search results locally for 24 hours and show approximate provider calls before refresh.
+- Match shopping-list ingredient names to product listings, require a compatible pack-size dimension, and calculate whole-pack quantities.
+- Show retailer-specific basket estimates and product links.
+- Only mark a basket as within or over budget when every required line is priced with a compatible pack size. Partial totals must remain explicitly incomplete.
+- Commercial/public release requires a secure server-side key proxy and review of source retailer terms and data-use permissions.
+- Next intelligence milestone: price-aware recipe selection and swap search against a fully matched basket.
