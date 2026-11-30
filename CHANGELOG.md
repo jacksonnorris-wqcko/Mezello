@@ -138,3 +138,12 @@
 - Matched each breakfast, lunch and dinner card to a dish-specific photograph selected for that recipe.
 - Added a validation check that every recipe has a distinct image URL.
 - Kept recipe names, ingredients, methods, saved recipe IDs, app layout and branding unchanged.
+
+
+## 0.6.0 — Expanded lunch and dinner library
+
+- Added 52 new lunch recipes and 52 new dinner recipes (104 new options total).
+- Expanded each category from 24 to 76 recipes; breakfast remains at 24.
+- Added detailed ingredient quantities, aisle categories, preparation methods, cook times, servings, dietary tags and allergen declarations.
+- Loaded expansions through separate modules to preserve the original recipe catalogue and saved recipe identifiers.
+- Added a branded photo-coming-soon image for new recipes without a verified matching dish photograph.
