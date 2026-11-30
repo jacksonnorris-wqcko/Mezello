@@ -28,7 +28,21 @@ const photos={
 "lemon-garlic-prawn-linguine": "https://itsonly.recipes/images/recipeimages/shrimp-scampi-pasta.webp",
 "turkey-stuffed-capsicums": "https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/uwpikkubaoen16xv2ipm",
 "chicken-fried-rice": "https://opitogol.com/wp-content/uploads/2024/09/Receita-de-Arroz-Frito-com-Frango.jpg",
-"lamb-chickpea-tagine": "https://i0.wp.com/www.gastrosenses.com/wp-content/uploads/2017/11/Moroccan-Lamb-Tagine-1.jpg?quality=100&ssl=1&strip=all"};
+"lamb-chickpea-tagine": "https://i0.wp.com/www.gastrosenses.com/wp-content/uploads/2017/11/Moroccan-Lamb-Tagine-1.jpg?quality=100&ssl=1&strip=all",
+"greek-lamb-kofta-traybake": "https://www.tamingtwins.com/wp-content/uploads/2024/04/lamb-koftas-8-500x500.jpg",
+"pork-carnitas-rice-bowls": "https://taddarteats.com/assets/images/1770239830587-vvli8xpq.webp",
+"steak-chimichurri-potatoes": "https://mx.santokuknives.co.uk/cdn/shop/articles/Steak-with-Chimichurri-Sauce-Square_ba62ca2f-55a4-4dbb-8ff8-7a85c012e0cd-189526.jpg?v=1742023467",
+"chicken-parmesan-bake": "https://itsonly.recipes/images/recipeimages/baked-chicken-parmesan-in-rustic-style.webp",
+"beef-enchilada-skillet": "https://cocinadefiesta.com/assets/images/1743457142271-70kjva5r.webp",
+"lentil-moussaka": "https://itsonly.recipes/images/recipeimages/spiced-lentil-moussaka.webp",
+"baked-gnocchi-spinach-mozzarella": "https://mrcuisto.com/assets/images/1771182521941-w2eb1dqx.jpg",
+"butter-chicken-rice": "https://www.spar.si/content/dam/sparsiwebsite/jedel-bi/jernej-kitchen/masleni-piscanec-po-indijsko/masleni-piscanecpoindijsko1936x1090.jpg/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
+"korean-chicken-rice-bowls": "https://eetse.nl/uploads/images/koreaanse-pittige-zoete-gochujang-kip.jpg",
+"sweet-potato-black-bean-enchiladas": "https://itsonly.recipes/images/recipeimages/sweet-potato-black-bean-enchiladas.webp",
+"sesame-ginger-salmon-noodles": "https://mealpractice.b-cdn.net/346506254425919488/ginger-glazed-salmon-with-bok-choy-and-sesame-noodles-kbi1rSCplk.webp",
+"honey-mustard-pork-chops": "https://asset.homechef.com/uploads/meal/plated/57346/334565Honey-Glazed_Pork_Chop_ecomm-08-19-25-154958.jpg",
+"vegetable-pad-thai": "https://www.phobynight.com/wp-content/uploads/2023/08/Vegetarian-Pad-Thai-e1691782053841.jpg",
+"lamb-souvlaki-rice-bowls": "https://data.thefeedfeed.com/static/2020/07/27/15928641385ef12d8acdfcd.jpg"};
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
  const diets=[...new Set(dietary.concat(dietary.includes('Vegan')?['Vegetarian','Pescatarian']:dietary.includes('Vegetarian')?['Pescatarian']:[]))];
