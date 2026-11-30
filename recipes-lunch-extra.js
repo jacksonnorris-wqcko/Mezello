@@ -40,6 +40,20 @@ const photos={
 "beetroot-hummus-chicken-wrap":"https://www.arise-app.com/images/dishes/pt/wrap-de-frango-com-pasta-de-beterraba-113yb0.webp",
 "italian-chopped-chickpea-salad":"https://cdn.babyseo.ai/images/foodshot.ai/mediterranean-food-photography/mediterranean-bowl-takeout-delivery.webp",
 "eggplant-parm-sandwich":"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/eggplant_parm_hero.jpg"
+,
+"cauliflower-hummus-pita":"https://images.pexels.com/photos/6543757/pexels-photo-6543757.jpeg?auto=compress&cs=tinysrgb&w=900",
+"avocado-egg-quinoa-salad":"https://cdn-uploads.mealime.com/cdn-cgi/image/width%3D640/uploads/recipe_variant/thumbnail/18981/presentation_d54f6819-8b08-4ce9-bec2-254df03f0893.jpeg",
+"harissa-chickpea-grain-bowl":"https://www.datocms-assets.com/138735/1727981516-veganharissachickpeasandquinoabowlrecipeh1.jpg",
+"tuna-nicoise-potato-salad":"https://lacuisinedegeraldine.fr/wp-content/uploads/2023/05/salade-nicoise-Geraldine-Leverd-98-2.jpg",
+"teriyaki-chicken-soba-salad":"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/recipe_pics_v2/medium/chicken_and_soba_noodle_salad.jpg",
+"sesame-beef-cucumber-noodles":"https://cdn.sanity.io/images/dmulwxbh/production/f73d7806d8f428c014ff8312cec0a4053357b2d4-1024x1024.jpg",
+"cauliflower-leek-soup":"https://kaufland.media.schwarz/is/image/schwarz/recipe-cz-24660608_social-kvetak-porek-chleb-polevka-1?JGstbGVnYWN5LW9uc2l0ZS00JA=%3D",
+"greek-lamb-meatball-pita":"https://upload.wikimedia.org/wikipedia/commons/5/54/Lamb_Kofta_Pitta_-_T_%40_The_Dials_2024-02-07.jpg",
+"roast-vegetable-feta-frittata":"https://www.justspices.co.uk/media/recipe/Vegetable-Frittata-with-feta.jpg",
+"avocado-black-bean-quesadilla":"https://itsonly.recipes/images/recipeimages/avocado-and-black-bean-quesadilla.webp",
+"lemon-dill-salmon-potato":"https://img.hellofresh.com/hellofresh_s3/image/5fc10264c14b8004ad49a6fd-d4b0af30-244f4e50.jpg",
+"mango-black-rice-tofu":"https://gastroplant.com/wp-content/uploads/2019/07/1405_Vegan-Poke-Bowl_550.jpg",
+"chicken-broccoli-grain-bowl":"https://res.cloudinary.com/solin-fitness/image/upload/c_scale%2Cw_800%2Cq_auto%2Cf_auto/single-meal-images/trahzjjif7sfxlv1jnpq"
 };
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
