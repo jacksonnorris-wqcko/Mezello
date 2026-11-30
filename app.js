@@ -453,11 +453,19 @@ function optimiseCurrentWeekForBudget(){
  const slots=getMeals().map(x=>({key:x.date+'|'+x.type,type:x.type,recipeId:x.recipe.id}));
  if(!slots.length){showToast('Build your weekly meal plan before optimising.');setView('plan');return;}
  const locked=new Set(state.mealLocks||[]),types=[...new Set(slots.map(x=>x.type))],candidates={};
- types.forEach(type=>{const ids=new Set(slots.filter(x=>x.type===type).map(x=>x.recipeId));const ranked=eligibleRecipes(type).slice().sort((a,b)=>{const ac=ids.has(a.id),bc=ids.has(b.id);if(ac!==bc)return ac?-1:1;const ab=a.tags.includes('Budget'),bb=b.tags.includes('Budget');if(ab!==bb)return ab?-1:1;return a.time-b.time;});candidates[type]=ranked.slice(0,10);ids.forEach(id=>{const r=recipeById(id);if(r&&!candidates[type].some(x=>x.id===id))candidates[type].push(r);});});
- const evaluate=plan=>pricing.estimate(shoppingItems(plan)),result=pricing.optimisePlan(state.plan,slots,candidates,locked,evaluate,2);
+ types.forEach(type=>{
+  const ids=new Set(slots.filter(x=>x.type===type).map(x=>x.recipeId));
+  const ranked=eligibleRecipes(type).slice().sort((a,b)=>{const ac=ids.has(a.id),bc=ids.has(b.id);if(ac!==bc)return ac?-1:1;const ab=a.tags.includes('Budget'),bb=b.tags.includes('Budget');if(ab!==bb)return ab?-1:1;return a.time-b.time;});
+  candidates[type]=ranked.slice(0,10);ids.forEach(id=>{const r=recipeById(id);if(r&&!candidates[type].some(x=>x.id===id))candidates[type].push(r);});
+ });
+ const evaluate=plan=>pricing.estimate(shoppingItems(plan));
+ const result=pricing.optimisePlan(state.plan,slots,candidates,locked,evaluate,2);
  const improved=result.changes.length>0&&(result.after.unpricedCount<result.before.unpricedCount||(result.after.unpricedCount===result.before.unpricedCount&&result.after.total<result.before.total-.005));
  if(improved){state.plan=result.plan;state.checked={};if(state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart){state.lastGeneratedPlan.recipeIds=getMeals().map(x=>x.recipe.id);state.lastGeneratedPlan.builtAt=new Date().toISOString();}save();}
- render();showToast(improved?result.changes.length+' meal swaps reduced the estimated basket to 
+ render();
+ showToast(improved?result.changes.length+' meal swaps reduced the estimated basket to $'+result.after.total.toFixed(2)+'.':'No lower-cost swaps found using your current local price book.');
+}
+function handleClick(e){
  const vb=e.target.closest('[data-view]');if(vb){setView(vb.dataset.view);return;}
  const rb=e.target.closest('[data-recipe]');if(rb&&!e.target.closest('[data-action]')){openRecipe(rb.dataset.recipe);return;}
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
@@ -489,7 +497,14 @@ function optimiseCurrentWeekForBudget(){
  else if(a==='add-recipe-to-plan'){const id=b.dataset.id,recipe=recipeById(id);closeModal();openMealModal(activeDate,recipe?recipe.mealType:'Dinner',id);}
 }
 document.addEventListener('click',handleClick);
-document.addEventListener('submit',e=>{if(e.target.id==='price-book-form'){e.preventDefault();const v={};new FormData(e.target).forEach((x,k)=>v[k]=x);window.MEZELLO_PRICING.savePriceBook(v);closeModal();render();showToast('Local grocery prices saved.');}if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}});
+document.addEventListener('submit',e=>{
+ if(e.target.id==='price-book-form'){e.preventDefault();const v={};new FormData(e.target).forEach((x,k)=>v[k]=x);window.MEZELLO_PRICING.savePriceBook(v);closeModal();render();showToast('Local grocery prices saved.');}
+ if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}
+ if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}
+ if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}
+ if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}
+ if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}
+});
 document.addEventListener('input',e=>{if(e.target.id==='recipe-search'){searchQuery=e.target.value;const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}});
 document.addEventListener('change',e=>{
  if(e.target.dataset.checkKey){state.checked[e.target.dataset.checkKey]=e.target.checked;save();render();}
@@ -497,7 +512,6 @@ document.addEventListener('change',e=>{
  if(e.target.id==='budget-enabled'){state.budgetEnabled=e.target.checked;save();render();}
  if(e.target.id==='budget-value'){state.budget=e.target.value;save();}
  if(e.target.id==='default-store'){state.supermarket=e.target.value;save();showToast('Shopping preference saved.');}
- if(e.target.id==='price-postcode'){const postcode=window.MEZELLO_PRICING.getPostcode(e.target.value);state.postcode=postcode;save();if(e.target.value&&!postcode)showToast('Enter a valid 4-digit Australian postcode.');else showToast('Pricing postcode saved.');}
  if(e.target.id==='diet-default'){state.dietaryPreference=dietOptions.includes(e.target.value)?e.target.value:'Any';save();showToast('Dietary preference saved.');}
  if(e.target.id==='import-file'){importData(e.target.files[0]);e.target.value='';}
 });
