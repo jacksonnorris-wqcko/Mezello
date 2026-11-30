@@ -82,8 +82,8 @@ function estimate(items,retailer,postcode){
  return {retailer,retailerName:LABELS[retailer],total,matchedCount:matched.length,unpricedCount:unpriced.length,lineCount:lines.length,complete:lines.length>0&&unpriced.length===0,lines,latestFetchedAt:dates[dates.length-1]||'',postcode:getPostcode(postcode)};
 }
 function isBetterEstimate(candidate,current){
- if(!candidate||!current)return false;
- if(candidate.unpricedCount!==current.unpricedCount)return candidate.unpricedCount<current.unpricedCount;
+ if(!candidate||!current||candidate.unpricedCount>current.unpricedCount)return false;
+ if(candidate.unpricedCount<current.unpricedCount)return candidate.total<=current.total+0.005;
  return candidate.total<current.total-0.005;
 }
 function optimisePlan(plan,slots,candidatesByType,lockedKeys,evaluate,maxPasses=2){
