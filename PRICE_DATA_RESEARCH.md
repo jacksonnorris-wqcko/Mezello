@@ -1,32 +1,25 @@
-# Mezello — Australian grocery price data research
+# Mezello — Grocery price strategy
 
-Research checked 30 November 2026.
+## Decision: no external pricing API
 
-## Current leading candidate: WhichGrocer API
+Mezello will not use API.SH, WhichGrocer, another paid data provider, or any integration that requires an account, API key, credit balance or risk of automatic charges.
 
-WhichGrocer's API terms explicitly grant a licence to use returned product data inside an application, including paid consumer apps and trials. The terms require API calls to come from a backend, prohibit shipping API keys in a public client-side app, require visible attribution ("Product data by WhichGrocer"), and state that prices are retailer catalogue prices rather than store/postcode prices. Catalogue records are updated at least twice weekly and include updated_at timestamps. If API access ends or a retailer feed is withdrawn, cached data and derived mappings that reproduce the data must be deleted within the stated period.
+## Current approach
 
-Before production use, confirm the intended consumer app use, coverage (especially IGA), plan pricing/credit use, and permitted storage/refresh behaviour directly with WhichGrocer. An API account and key have not been provisioned for Mezello.
+- Ship an indicative Australian grocery price guide inside the app.
+- Store user-edited prices in local browser storage on the device.
+- Let users update guide prices from their own receipts and supermarket visits.
+- Clearly label all totals as planning estimates, not live Coles or Woolworths prices.
+- Keep unknown ingredients unpriced; never count them as free.
+- Include the local price book in user backup exports and restores.
 
-## Retailer API / scraping constraints
+## Future improvements without paid services
 
-- Coles website terms limit content use to personal purposes unless Coles gives express written consent and prohibit copying/reproducing website content for other purposes.
-- Woolworths website terms expressly prohibit use of robots, spiders, site-search/retrieval applications or other mechanisms to retrieve/index its site.
-- Neither retailer's official public developer API has been identified in this research.
-- Community scraper listings exist, but they are not a substitute for a dependable licensed data contract.
+- Improve ingredient-to-price-category matching and unit conversions.
+- Add receipt entry/import to help users update prices more quickly.
+- Add price history and last-updated dates for user-entered prices.
+- Consider publicly available, legally reusable datasets only after checking their licence, freshness and coverage. No retailer scraping or unauthorised automated access.
 
-## Implementation requirements
+## Product integrity
 
-1. Use a backend proxy (e.g. a secured serverless function) for the WhichGrocer key. Never embed the key in app.js, HTML, or the public GitHub repository.
-2. Match each recipe ingredient to an appropriate product/pack size, with a confidence level and a user-visible review path for ambiguous matches.
-3. Preserve store catalogue, source timestamp, unit price, current promotion, pack size and product URL.
-4. Label the estimate as a catalogue estimate, not a local-store guarantee or checkout price.
-5. Mark missing/unmatched products as unpriced; do not count them as $0.
-6. Obtain explicit agreement on price caching and deletion flows before enabling a persistent local catalogue.
-
-## Sources
-
-- WhichGrocer API Terms: https://www.whichgrocer.com/developers/terms
-- Coles website terms: https://www.coles.com.au/important-information/terms/website-terms-conditions
-- Woolworths terms: https://www.woolworths.com.au/shop/services/terms-and-conditions
-- mise product workflow reference: https://mise-app.com.au/
+The built-in figures are rough guide values and are not sourced live from retailers. They must never be presented as current shelf prices, store-specific prices, or guaranteed checkout totals.
