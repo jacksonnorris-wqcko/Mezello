@@ -1,7 +1,14 @@
 # Recipe photo sources
 
-This catalogue uses 72 distinct photo URLs (one per recipe). The URLs use the Pexels image CDN. The photo URL assignments are embedded in `recipes-data.js` and are not reused across recipe records.
+## Matching
 
-Pexels licence information: https://www.pexels.com/license/
+Every recipe now has an explicit photo URL keyed by its recipe ID in `recipes-data.js`. The assignment is no longer based on the recipe's position in the array. This prevents reordering or adding a recipe from shifting unrelated photos.
 
-These are remotely loaded images. The service worker caches each image after it is first loaded on a device. Image availability therefore depends on the Pexels CDN on first use; recipes and ingredient data remain available offline after the catalogue script has been cached.
+The current catalogue uses a mix of Pexels free-stock images and direct image links from recipe, food and publisher sites. The Pexels links are served from the Pexels image CDN under the Pexels licence. Other source sites may have their own reuse or hotlinking terms; those terms have not all been independently cleared for commercial redistribution.
+
+## Before commercial release
+
+- Verify permission or licence terms for every non-Pexels image source.
+- Replace any image without clear permission with an original or properly licensed image.
+- Prefer hosting approved images locally in the app so the catalogue is not dependent on third-party hotlinking.
+- Keep each image assignment keyed by recipe ID and preserve the 72-image uniqueness validation.
