@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.4.0** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.5.0** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -108,13 +108,14 @@ Weekly budget amounts remain user-set targets. Store price matching and verified
 
 Existing 0.1.0 local data retains its saved dinner count when upgraded. Users can choose zero dinners as part of a breakfast-and-lunch-only weekly plan.
 
-## Version 0.3.0 — Coles and Woolworths price intelligence
+## Version 0.3.0 — Retired API pricing experiment
+The API.SH integration was removed in version 0.5.0. Mezello no longer requires an API key, external account, paid credits or provider requests.
 
-Mezello can connect to API.SH product search for Coles and Woolworths. Add a personal API key in Settings and, optionally, a postcode for Coles nearest-store prices. The Shop screen compares product-pack basket estimates, provides product links and labels incomplete matches. Searches are cached locally for 24 hours. The API key is stored separately on this device and is not included in backups or the repository.
+## Version 0.4.0 — Price-aware recipe swaps (superseded)
+The retailer-connected optimiser was replaced in version 0.5.0 with a local-only price-book optimiser.
 
-Woolworths prices are signed-out online catalogue prices, not confirmed physical-store shelf prices. Coles prices depend on the selected or postcode-nearest store. A complete budget status appears only when every line is confidently matched to a product with a compatible pack size. Until a secure server-side key proxy and retailer permissions review are in place, this is a private testing integration, not a production multi-user data service.
-
-## Version 0.4.0 — Price-aware recipe swaps
+## Version 0.5.0 — Offline grocery price book
+Mezello includes indicative grocery guide prices, editable on-device prices, local basket estimates and local meal swaps. Prices are estimates rather than live supermarket shelf prices. The price book is included in JSON backups. No API, account or paid service is used.
 
 Use **Find lower-cost meals** in the Plan screen after connecting price data. Mezello searches candidate recipe ingredients at the selected retailer, then tests swaps against the whole weekly basket. It keeps locked meals, dietary filters, ingredient exclusions, household scaling and pantry deductions. It prefers fewer unpriced items, then a lower whole-pack subtotal. A basket is called within or over budget only when every required line has a confident product and pack-size match.
 
