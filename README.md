@@ -93,7 +93,7 @@ Mezello checks for a service-worker update on launch, when the PWA returns to th
 
 ## Version 0.1.0 — Recipe library
 
-The app contains 176 recipes across 24 breakfasts, 76 lunches and 76 dinners. Every record has a unique photo URL, serving count, cook time, ingredients and quantities, aisle categories, method steps, dietary tags and a list of common allergens declared in its ingredients. Search and filters cover meal type and dietary needs. Meal pickers offer only recipes appropriate to the selected slot, and Build My Plan filters the dinner selection by the saved dietary preference.
+The app contains 176 recipes across 24 breakfasts, 76 lunches and 76 dinners. Every recipe has a serving count, cook time, ingredient quantities, aisle categories, method steps, dietary tags and common ingredient-allergen declarations. Existing recipes retain their matched photos; new recipes show a matched photo where available or a clear photo-coming-soon placeholder. Search and filters cover meal type and dietary needs. Meal pickers offer only recipes appropriate to the selected slot, and Build My Plan filters the dinner selection by the saved dietary preference.
 
 Dietary tags describe the ingredients listed in the recipe. They are not a medical or allergen-safety guarantee. Check exact packaged-product labels, advisory statements and kitchen cross-contact, particularly for allergies and coeliac disease.
 
