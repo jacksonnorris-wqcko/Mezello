@@ -42,7 +42,17 @@ const photos={
 "sesame-ginger-salmon-noodles": "https://mealpractice.b-cdn.net/346506254425919488/ginger-glazed-salmon-with-bok-choy-and-sesame-noodles-kbi1rSCplk.webp",
 "honey-mustard-pork-chops": "https://asset.homechef.com/uploads/meal/plated/57346/334565Honey-Glazed_Pork_Chop_ecomm-08-19-25-154958.jpg",
 "vegetable-pad-thai": "https://www.phobynight.com/wp-content/uploads/2023/08/Vegetarian-Pad-Thai-e1691782053841.jpg",
-"lamb-souvlaki-rice-bowls": "https://data.thefeedfeed.com/static/2020/07/27/15928641385ef12d8acdfcd.jpg"};
+"lamb-souvlaki-rice-bowls": "https://data.thefeedfeed.com/static/2020/07/27/15928641385ef12d8acdfcd.jpg",
+"pork-tenderloin-apple-slaw": "https://www.howsweeteats.com/wp-content/uploads/2026/10/pork-tenderloin-with-warm-apple-slaw-9-scaled.jpg",
+"baked-feta-tomato-chicken": "https://i0.wp.com/easyfamilyrecipes.com/wp-content/uploads/2021/03/Baked-Feta-Chicken-Recipe.jpg",
+"beef-shepherds-pie": "https://popmenucloud.com/cdn-cgi/image/width%3D1920%2Cheight%3D1920%2Cformat%3Dauto%2Cfit%3Dscale-down/rovdpauc/27a3cb81-072f-44c1-99b4-f02d8841d8e3.jpg",
+"sundried-tomato-sausage-pasta": "https://recipescdn.b-cdn.net/zimage/recipes/quick_weeknight_one_pot_creamy_tuscan_sausage_pasta__recipe_angle1.webp",
+"cod-puttanesca": "https://www.lochef.it/images/ricette/original/filetti-di-merluzzo-alla-puttanesca.jpg",
+"roast-chicken-couscous": "https://www.thinerecipes.com/wp-content/uploads/2025/01/1.jpg",
+"chicken-pesto-stuffed-peppers": "https://s3.us-east-2.amazonaws.com/pfimg1/013/3f/71/3f71a62a02194919bb55ca466dab3b8c_1280m.jpg",
+"pumpkin-sage-ravioli": "https://thehomemadebite.com/wp-content/uploads/2025/09/pumpkin-ravioli-with-brown-butter-sage.webp",
+"greek-shrimp-orzo": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/recipe_pics_v2/medium/shrimp_w_feta_and_orzo.jpg",
+"pork-meatballs-tomato-risoni": "https://cdn.24.co.za/files/Cms/General/d/12056/5c3bff20b31a43269035dfe3e7743b9e.jpg"};
 const recipes=[];
 function add(id,name,desc,time,serves,dietary,labels,allergens,ingredients,steps){
  const diets=[...new Set(dietary.concat(dietary.includes('Vegan')?['Vegetarian','Pescatarian']:dietary.includes('Vegetarian')?['Pescatarian']:[]))];
