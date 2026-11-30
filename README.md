@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.0** includes the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.1** includes the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -93,7 +93,7 @@ Mezello checks for a service-worker update on launch, when the PWA returns to th
 
 ## Version 0.1.0 — Recipe library
 
-The app contains 176 recipes across 24 breakfasts, 76 lunches and 76 dinners. Every recipe has a serving count, cook time, ingredient quantities, aisle categories, method steps, dietary tags and common ingredient-allergen declarations. Existing recipes retain their matched photos; new recipes show a matched photo where available or a clear photo-coming-soon placeholder. Search and filters cover meal type and dietary needs. Meal pickers offer only recipes appropriate to the selected slot, and Build My Plan filters the dinner selection by the saved dietary preference.
+The app contains 176 recipes across 24 breakfasts, 76 lunches and 76 dinners. Every recipe has a serving count, cook time, ingredient quantities, aisle categories, method steps, dietary tags and common ingredient-allergen declarations. All 176 recipes now have an individually assigned dish photograph. Search and filters cover meal type and dietary needs. Meal pickers offer only recipes appropriate to the selected slot, and Build My Plan filters the dinner selection by the saved dietary preference.
 
 Dietary tags describe the ingredients listed in the recipe. They are not a medical or allergen-safety guarantee. Check exact packaged-product labels, advisory statements and kitchen cross-contact, particularly for allergies and coeliac disease.
 
@@ -127,3 +127,9 @@ The optimiser uses a limited candidate pool and a two-pass greedy search; it doe
 - Every new recipe includes ingredient quantities, aisle categories, method steps, cook time, servings, dietary tags and declared common allergens.
 - Added separate lunch and dinner data modules so the original 72 recipe IDs and saved plans remain unchanged.
 - Added a branded photo placeholder for new dishes that do not yet have an individually matched photograph; existing dish photography is not reused for unrelated meals.
+
+
+## Version 0.6.1 — Complete recipe photography
+- Added a recipe-specific photograph for every new lunch and dinner recipe.
+- Removed the remaining photo-coming-soon placeholders from the full 176-recipe catalogue.
+- Preserved all recipe IDs, ingredients, methods, dietary tags and meal planner integration.
