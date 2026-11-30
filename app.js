@@ -1,36 +1,11 @@
 (() => {
 'use strict';
-const VERSION='0.0.8', STORAGE_KEY='mezello-state-v001';
+const VERSION='0.1.0', STORAGE_KEY='mezello-state-v001';
 const app=document.getElementById('app-view'), modalRoot=document.getElementById('modal-root'), toastRoot=document.getElementById('toast-root');
 const stores=['Coles','Woolworths','Aldi','IGA','Other'];
+const dietOptions=['Any','Vegetarian','Vegan','Pescatarian','Gluten-free','Dairy-free','Egg-free','Nut-free','Low-carb','High-protein'];
 const categories=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Frozen','Other'];
-const photos={
- pasta:'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=900&auto=format&fit=crop&q=82',
- tacos:'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=900&auto=format&fit=crop&q=82',
- chicken:'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=900&auto=format&fit=crop&q=82',
- salmon:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=900&auto=format&fit=crop&q=82',
- curry:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=900&auto=format&fit=crop&q=82',
- gnocchi:'https://images.unsplash.com/photo-1576402187878-974f70c890a5?w=900&auto=format&fit=crop&q=82',
- salad:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&auto=format&fit=crop&q=82',
- soup:'https://images.unsplash.com/photo-1547592180-85f173990554?w=900&auto=format&fit=crop&q=82'
-};
-const recipes=[
-{id:'creamy-chicken-pasta',name:'Creamy chicken pasta',desc:'Tender chicken, garlic and parmesan folded through silky pasta.',time:30,level:'Easy',serves:4,tags:['Quick','Family'],image:photos.pasta,ingredients:[['Chicken breast',600,'g','Meat & Seafood'],['Penne pasta',350,'g','Pantry'],['Cream',200,'ml','Dairy & Eggs'],['Parmesan',80,'g','Dairy & Eggs'],['Garlic',3,'each','Produce'],['Olive oil',1,'tbsp','Pantry'],['Baby spinach',80,'g','Produce']],steps:['Bring a large pot of salted water to the boil and cook the pasta until just tender. Reserve a cup of pasta water.','Slice the chicken into bite-size pieces. Warm olive oil in a pan and cook the chicken until golden and cooked through.','Add garlic and cook for 30 seconds. Pour in the cream, then stir through parmesan until glossy.','Fold in spinach and drained pasta. Loosen with a splash of pasta water, season and serve.']},
-{id:'beef-tacos',name:'Weeknight beef tacos',desc:'Warm tortillas, gently spiced beef and crunchy fresh toppings.',time:25,level:'Easy',serves:4,tags:['Quick','Family'],image:photos.tacos,ingredients:[['Beef mince',500,'g','Meat & Seafood'],['Tortillas',8,'each','Bakery'],['Cherry tomatoes',200,'g','Produce'],['Avocado',1,'each','Produce'],['Cheddar',100,'g','Dairy & Eggs'],['Greek yoghurt',100,'g','Dairy & Eggs'],['Taco seasoning',25,'g','Pantry']],steps:['Brown the beef mince in a hot pan, breaking it up as it cooks.','Stir through taco seasoning and a splash of water. Simmer until glossy and fragrant.','Dice the tomatoes and avocado. Grate the cheddar and place toppings in small bowls.','Warm the tortillas, fill with beef and finish with toppings and yoghurt.']},
-{id:'lemon-herb-chicken',name:'Lemon herb chicken tray bake',desc:'Golden chicken with lemon, potatoes and rosemary — one pan, little fuss.',time:45,level:'Easy',serves:4,tags:['Family','One pan'],image:photos.chicken,ingredients:[['Chicken thighs',800,'g','Meat & Seafood'],['Baby potatoes',600,'g','Produce'],['Lemon',1,'each','Produce'],['Red onion',1,'each','Produce'],['Olive oil',2,'tbsp','Pantry'],['Rosemary',2,'sprigs','Produce'],['Green beans',200,'g','Produce']],steps:['Heat the oven to 210°C. Halve the potatoes and cut the onion into wedges.','Toss potatoes and onion with olive oil, salt, pepper and rosemary in a roasting tray.','Nestle in the chicken thighs, zest and juice the lemon over everything, then roast for 30 minutes.','Add green beans and roast for another 10–12 minutes, until chicken is cooked through and potatoes are tender.']},
-{id:'salmon-rice-bowls',name:'Honey soy salmon bowls',desc:'Sticky salmon, fluffy rice and crisp greens with a quick honey-soy glaze.',time:25,level:'Easy',serves:4,tags:['Quick','High protein'],image:photos.salmon,ingredients:[['Salmon fillets',4,'each','Meat & Seafood'],['Jasmine rice',300,'g','Pantry'],['Broccoli',1,'head','Produce'],['Soy sauce',45,'ml','Pantry'],['Honey',30,'ml','Pantry'],['Sesame seeds',10,'g','Pantry'],['Spring onion',2,'each','Produce']],steps:['Rinse rice and cook according to packet directions.','Mix soy sauce and honey. Brush over the salmon fillets.','Roast or pan-sear salmon for 10–12 minutes, until just cooked.','Steam broccoli. Serve salmon over rice with broccoli, spring onion and sesame seeds.']},
-{id:'coconut-vegetable-curry',name:'Coconut vegetable curry',desc:'A comforting bowl of vegetables in a gently spiced coconut sauce.',time:35,level:'Easy',serves:4,tags:['Vegetarian','One pot'],image:photos.curry,ingredients:[['Chickpeas',2,'cans','Pantry'],['Coconut milk',400,'ml','Pantry'],['Sweet potato',450,'g','Produce'],['Baby spinach',100,'g','Produce'],['Curry paste',50,'g','Pantry'],['Rice',300,'g','Pantry'],['Lime',1,'each','Produce']],steps:['Cook the rice according to packet directions.','Peel and cube the sweet potato. Warm curry paste in a large pot for one minute.','Add coconut milk, chickpeas and sweet potato. Simmer for 18–22 minutes until tender.','Fold through spinach, squeeze over lime and serve with rice.']},
-{id:'tomato-gnocchi',name:'Crispy tomato gnocchi',desc:'Pan-crisped gnocchi with cherry tomatoes, basil and parmesan.',time:20,level:'Easy',serves:3,tags:['Quick','Vegetarian'],image:photos.gnocchi,ingredients:[['Potato gnocchi',500,'g','Pantry'],['Cherry tomatoes',250,'g','Produce'],['Garlic',2,'each','Produce'],['Baby spinach',60,'g','Produce'],['Parmesan',50,'g','Dairy & Eggs'],['Olive oil',1,'tbsp','Pantry'],['Basil',1,'bunch','Produce']],steps:['Pat the gnocchi dry. Heat olive oil in a wide pan and cook gnocchi until golden on both sides.','Add tomatoes and cook until they begin to burst. Stir through garlic.','Fold in spinach until wilted, then finish with parmesan and torn basil.','Taste, season and serve straight from the pan.']},
-{id:'greek-yoghurt-bowl',name:'Greek yoghurt breakfast bowl',desc:'Creamy yoghurt with berries, toasted oats and a little honey.',time:5,level:'Easy',serves:2,tags:['Quick','Vegetarian'],image:photos.salad,ingredients:[['Greek yoghurt',300,'g','Dairy & Eggs'],['Rolled oats',60,'g','Pantry'],['Blueberries',100,'g','Produce'],['Honey',15,'ml','Pantry'],['Banana',1,'each','Produce']],steps:['Spoon yoghurt into bowls.','Top with berries, sliced banana and rolled oats.','Finish with honey and serve.']},
-{id:'tomato-lentil-soup',name:'Tomato and lentil soup',desc:'A hearty pantry-friendly soup with tomatoes, lentils and herbs.',time:30,level:'Easy',serves:4,tags:['Vegetarian','Budget'],image:photos.soup,ingredients:[['Brown lentils',250,'g','Pantry'],['Crushed tomatoes',400,'g','Pantry'],['Carrot',2,'each','Produce'],['Brown onion',1,'each','Produce'],['Vegetable stock',750,'ml','Pantry'],['Olive oil',1,'tbsp','Pantry'],['Parsley',1,'bunch','Produce']],steps:['Dice onion and carrot. Soften in olive oil in a heavy pot.','Add lentils, tomatoes and vegetable stock. Bring to a simmer.','Cook for 22–25 minutes until lentils are tender, adding water if needed.','Season and finish with chopped parsley.']}
-,{id:'honey-garlic-chicken',name:'Honey garlic chicken stir-fry',desc:'Sticky chicken, crisp vegetables and rice in a quick honey-garlic sauce.',time:30,level:'Easy',serves:4,tags:['Quick','Family','High protein'],image:photos.chicken,ingredients:[['Chicken breast',600,'g','Meat & Seafood'],['Broccoli',1,'head','Produce'],['Carrot',2,'each','Produce'],['Red capsicum',1,'each','Produce'],['Garlic',3,'each','Produce'],['Honey',30,'ml','Pantry'],['Soy sauce',45,'ml','Pantry'],['Jasmine rice',300,'g','Pantry']],steps:['Rinse the rice and cook according to packet directions.','Slice chicken and vegetables into bite-size pieces. Mix honey, soy sauce and crushed garlic.','Stir-fry chicken in a hot pan until cooked through, then add the vegetables and cook until just tender.','Pour in the sauce and toss until glossy. Serve over rice.']},
-{id:'beef-bean-chilli',name:'Beef and bean chilli bowls',desc:'A hearty one-pot chilli with beans, tomato and warm spices.',time:35,level:'Easy',serves:4,tags:['Budget','Family','One pan'],image:photos.tacos,ingredients:[['Beef mince',500,'g','Meat & Seafood'],['Kidney beans',1,'can','Pantry'],['Crushed tomatoes',400,'g','Pantry'],['Brown onion',1,'each','Produce'],['Red capsicum',1,'each','Produce'],['Chilli powder',2,'tsp','Pantry'],['Ground cumin',1,'tsp','Pantry'],['Rice',300,'g','Pantry']],steps:['Cook the rice according to packet directions.','Dice the onion and capsicum. Brown the beef in a large pot, then add the vegetables.','Stir in chilli powder, cumin, drained kidney beans and crushed tomatoes.','Simmer for 18–20 minutes until thick. Season and serve over rice.']},
-{id:'sausage-veg-tray-bake',name:'Sausage and vegetable tray bake',desc:'Golden sausages with potatoes, carrots and zucchini on one tray.',time:45,level:'Easy',serves:4,tags:['Family','One pan','Budget'],image:photos.chicken,ingredients:[['Pork sausages',8,'each','Meat & Seafood'],['Baby potatoes',600,'g','Produce'],['Carrot',2,'each','Produce'],['Zucchini',2,'each','Produce'],['Red onion',1,'each','Produce'],['Olive oil',2,'tbsp','Pantry'],['Paprika',2,'tsp','Pantry']],steps:['Heat the oven to 210°C. Halve the potatoes and cut the vegetables into chunky pieces.','Toss potatoes, carrot, zucchini and onion with olive oil, paprika, salt and pepper.','Spread on a large tray and roast for 15 minutes.','Add sausages and roast for another 25–30 minutes, turning once, until sausages are cooked through and vegetables are golden.']},
-{id:'lemon-tuna-pasta',name:'Lemon and spinach tuna pasta',desc:'A bright pantry-friendly pasta with tuna, lemon and fresh greens.',time:20,level:'Easy',serves:4,tags:['Quick','Budget'],image:photos.pasta,ingredients:[['Tuna in springwater',2,'cans','Pantry'],['Spaghetti',350,'g','Pantry'],['Cherry tomatoes',200,'g','Produce'],['Baby spinach',80,'g','Produce'],['Lemon',1,'each','Produce'],['Garlic',2,'each','Produce'],['Olive oil',1,'tbsp','Pantry'],['Parmesan',40,'g','Dairy & Eggs']],steps:['Cook spaghetti in salted water until just tender. Reserve a cup of pasta water.','Warm olive oil in a pan. Add garlic and halved tomatoes and cook until softened.','Fold through drained tuna, spinach, lemon zest and juice.','Add pasta with a splash of pasta water. Toss, season and finish with parmesan.']},
-{id:'chickpea-coconut-curry',name:'Chickpea and coconut curry',desc:'A comforting, affordable curry with chickpeas, tomato and spinach.',time:25,level:'Easy',serves:4,tags:['Vegetarian','Budget','One pot'],image:photos.curry,ingredients:[['Chickpeas',2,'cans','Pantry'],['Coconut milk',400,'ml','Pantry'],['Crushed tomatoes',400,'g','Pantry'],['Baby spinach',100,'g','Produce'],['Curry paste',50,'g','Pantry'],['Brown onion',1,'each','Produce'],['Rice',300,'g','Pantry']],steps:['Cook rice according to packet directions.','Dice the onion and soften in a large saucepan. Stir through curry paste for one minute.','Add drained chickpeas, coconut milk and crushed tomatoes. Simmer for 15–18 minutes.','Fold through spinach until wilted and serve with rice.']},
-{id:'chicken-fajita-bowls',name:'Chicken fajita rice bowls',desc:'Smoky chicken, capsicum and beans over rice with fresh lime.',time:30,level:'Easy',serves:4,tags:['Quick','Family','High protein'],image:photos.tacos,ingredients:[['Chicken breast',600,'g','Meat & Seafood'],['Rice',300,'g','Pantry'],['Red capsicum',2,'each','Produce'],['Red onion',1,'each','Produce'],['Black beans',1,'can','Pantry'],['Fajita seasoning',25,'g','Pantry'],['Lime',1,'each','Produce'],['Greek yoghurt',100,'g','Dairy & Eggs']],steps:['Cook rice according to packet directions.','Slice chicken, capsicum and onion. Toss chicken with fajita seasoning.','Cook chicken in a hot pan until cooked through, then add capsicum and onion and cook until softened.','Warm the drained black beans. Serve over rice with lime and a spoon of yoghurt.']},
-{id:'black-bean-quesadillas',name:'Black bean and cheese quesadillas',desc:'Crisp golden tortillas filled with beans, corn and melted cheese.',time:20,level:'Easy',serves:4,tags:['Vegetarian','Quick','Budget'],image:photos.gnocchi,ingredients:[['Tortillas',8,'each','Bakery'],['Black beans',1,'can','Pantry'],['Corn kernels',150,'g','Frozen'],['Cheddar',160,'g','Dairy & Eggs'],['Red capsicum',1,'each','Produce'],['Tomato salsa',100,'g','Pantry'],['Avocado',1,'each','Produce']],steps:['Drain and rinse the black beans. Dice the capsicum and grate the cheese.','Lightly mash half the beans and mix with corn, capsicum and salsa.','Spread the mixture over half of each tortilla, top with cheese and fold closed.','Toast in a dry pan for 2–3 minutes each side until crisp and the cheese melts. Serve with avocado.']},
-];
+const recipes=window.MEZELLO_RECIPES;
 const today=new Date();
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dateKey(d);}
@@ -43,7 +18,7 @@ function weekLabel(start){return parseDate(start).toLocaleDateString('en-AU',{da
 function freshState(){
  const start=mondayOf(new Date()),plan={};
  plan[start+'|Dinner']='creamy-chicken-pasta';plan[addDays(start,1)+'|Dinner']='beef-tacos';plan[addDays(start,3)+'|Dinner']='lemon-herb-chicken';plan[addDays(start,5)+'|Dinner']='coconut-vegetable-curry';plan[addDays(start,6)+'|Dinner']='salmon-rice-bowls';
- return {version:VERSION,weekStart:start,plan:plan,household:{adults:2,children:1},supermarket:'',budgetEnabled:false,budget:'',dinnerCount:5,planGenerationCount:0,lastGeneratedPlan:null,pantry:[{id:'p1',name:'Olive oil',qty:350,unit:'ml',category:'Pantry',expiry:''},{id:'p2',name:'Garlic',qty:2,unit:'each',category:'Produce',expiry:''},{id:'p3',name:'Rice',qty:250,unit:'g',category:'Pantry',expiry:''},{id:'p4',name:'Parmesan',qty:40,unit:'g',category:'Dairy & Eggs',expiry:''}],manualItems:[],checked:{},favorites:[]};
+ return {version:VERSION,weekStart:start,plan:plan,household:{adults:2,children:1},supermarket:'',budgetEnabled:false,budget:'',dinnerCount:5,planGenerationCount:0,dietaryPreference:'Any',lastGeneratedPlan:null,pantry:[{id:'p1',name:'Olive oil',qty:350,unit:'ml',category:'Pantry',expiry:''},{id:'p2',name:'Garlic',qty:2,unit:'each',category:'Produce',expiry:''},{id:'p3',name:'Rice',qty:250,unit:'g',category:'Pantry',expiry:''},{id:'p4',name:'Parmesan',qty:40,unit:'g',category:'Dairy & Eggs',expiry:''}],manualItems:[],checked:{},favorites:[]};
 }
 let storageState='ready',loadWarning='';
 function clampCount(value,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(20,Math.floor(n))):fallback;}
@@ -64,14 +39,15 @@ function normalizeState(candidate){
  const checked=candidate.checked&&typeof candidate.checked==='object'&&!Array.isArray(candidate.checked)?Object.fromEntries(Object.entries(candidate.checked).filter(([key,value])=>typeof key==='string'&&typeof value==='boolean')):{};
  const dinnerCount=[3,5,7].includes(Number(candidate.dinnerCount))?Number(candidate.dinnerCount):base.dinnerCount;
  const planGenerationCount=Number.isFinite(Number(candidate.planGenerationCount))?Math.max(0,Math.floor(Number(candidate.planGenerationCount))):0;
- const lastGeneratedPlan=candidate.lastGeneratedPlan&&typeof candidate.lastGeneratedPlan==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(candidate.lastGeneratedPlan.weekStart||'')?{weekStart:candidate.lastGeneratedPlan.weekStart,builtAt:typeof candidate.lastGeneratedPlan.builtAt==='string'?candidate.lastGeneratedPlan.builtAt:'',dinnerCount:[3,5,7].includes(Number(candidate.lastGeneratedPlan.dinnerCount))?Number(candidate.lastGeneratedPlan.dinnerCount):dinnerCount,recipeIds:Array.isArray(candidate.lastGeneratedPlan.recipeIds)?candidate.lastGeneratedPlan.recipeIds.filter(id=>typeof id==='string'):[],budget:String(candidate.lastGeneratedPlan.budget??''),supermarket:stores.includes(candidate.lastGeneratedPlan.supermarket)?candidate.lastGeneratedPlan.supermarket:''}:null;
- return {...base,...candidate,version:VERSION,dinnerCount,planGenerationCount,lastGeneratedPlan,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
+ const dietaryPreference=dietOptions.includes(candidate.dietaryPreference)?candidate.dietaryPreference:'Any';
+ const lastGeneratedPlan=candidate.lastGeneratedPlan&&typeof candidate.lastGeneratedPlan==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(candidate.lastGeneratedPlan.weekStart||'')?{weekStart:candidate.lastGeneratedPlan.weekStart,builtAt:typeof candidate.lastGeneratedPlan.builtAt==='string'?candidate.lastGeneratedPlan.builtAt:'',dinnerCount:[3,5,7].includes(Number(candidate.lastGeneratedPlan.dinnerCount))?Number(candidate.lastGeneratedPlan.dinnerCount):dinnerCount,recipeIds:Array.isArray(candidate.lastGeneratedPlan.recipeIds)?candidate.lastGeneratedPlan.recipeIds.filter(id=>typeof id==='string'):[],budget:String(candidate.lastGeneratedPlan.budget??''),supermarket:stores.includes(candidate.lastGeneratedPlan.supermarket)?candidate.lastGeneratedPlan.supermarket:'',dietaryPreference:dietOptions.includes(candidate.lastGeneratedPlan.dietaryPreference)?candidate.lastGeneratedPlan.dietaryPreference:'Any'}:null;
+ return {...base,...candidate,version:VERSION,dinnerCount,planGenerationCount,lastGeneratedPlan,weekStart:/^\d{4}-\d{2}-\d{2}$/.test(candidate.weekStart||'')?candidate.weekStart:base.weekStart,plan,household:{adults,children},supermarket:stores.includes(candidate.supermarket)?candidate.supermarket:'',budgetEnabled:!!candidate.budgetEnabled,budget:String(candidate.budget??''),dietaryPreference,pantry,manualItems,checked,favorites:Array.isArray(candidate.favorites)?candidate.favorites.filter(id=>typeof id==='string'):[]};
 }
 function loadState(){
  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();return normalizeState(JSON.parse(raw));}
  catch(error){storageState='error';loadWarning='Mezello could not read its saved data. Restore a recent backup from Settings before making changes.';return freshState();}
 }
-let state=loadState(),view='home',activeDate=state.weekStart,recipeFilter='All',searchQuery='',toastTimer=null,returnFocus=null;
+let state=loadState(),view='home',activeDate=state.weekStart,recipeFilter='All',recipeMealFilter='All',recipeDietFilter='Any',searchQuery='',toastTimer=null,returnFocus=null;
 function save(){
  state.version=VERSION;
  if(loadWarning){storageState='error';showToast('Saved data needs attention. Restore a backup before changing it.');updateConnectionStatus();return;}
@@ -140,15 +116,27 @@ function renderPlan(){
  '<div class="notice"><span>✦</span><span>Your shopping list is calculated from the meals in this week. Swapping or removing a dinner updates the Shop tab automatically.</span></div>'+
  '<div class="plan-shop-cta"><div><strong>'+shoppingItems().length+' shopping items ready</strong><small>'+currentWeekDinners().length+' dinners · pantry quantities deducted</small></div><button class="primary-btn" data-view="shop">View updated list '+icon('cart')+'</button></div>';
 }
-function filteredRecipes(){return recipes.filter(r=>(recipeFilter==='All'||r.tags.includes(recipeFilter))&&(!searchQuery||(r.name+' '+r.desc+' '+r.ingredients.map(i=>i[0]).join(' ')).toLowerCase().includes(searchQuery.toLowerCase())));}
-function renderRecipeGrid(list){
- if(!list.length)return '<div class="recipe-grid-empty">No recipes match that search. Try another ingredient or filter.</div>';
- return list.map(r=>'<article class="recipe-card"><button class="recipe-open" type="button" data-recipe="'+r.id+'" aria-label="Open recipe '+esc(r.name)+'"><div class="recipe-photo">'+image(r.image,r.name)+'<span class="recipe-badge">'+r.time+' min</span></div><h3>'+esc(r.name)+'</h3><p>'+r.level+' · '+r.tags.slice(0,2).join(' · ')+'</p></button><button class="recipe-fav" data-action="favorite" data-id="'+r.id+'" aria-label="'+(state.favorites.includes(r.id)?'Remove '+esc(r.name)+' from':'Save')+' favourites">'+(state.favorites.includes(r.id)?'♥':'♡')+'</button></article>').join('');
+function filteredRecipes(){
+ return recipes.filter(r=>
+  (recipeMealFilter==='All'||r.mealType===recipeMealFilter)&&
+  (recipeDietFilter==='Any'||r.dietary.includes(recipeDietFilter))&&
+  (recipeFilter==='All'||r.tags.includes(recipeFilter))&&
+  (!searchQuery||(r.name+' '+r.desc+' '+r.ingredients.map(i=>i[0]).join(' ')).toLowerCase().includes(searchQuery.toLowerCase()))
+ );
 }
-function renderRecipes(){const list=filteredRecipes();return '<div class="page-title-row"><div><p class="eyebrow">A GOOD IDEA FOR TONIGHT</p><h1>Discover recipes</h1><p class="subtle">Keep the favourites. Try something new.</p></div><button class="icon-button" data-view="settings" aria-label="Preferences">'+icon('settings')+'</button></div>'+
- '<div class="search-wrap">'+icon('search')+'<input id="recipe-search" type="search" autocomplete="off" placeholder="Search meals or ingredients" value="'+esc(searchQuery)+'" aria-label="Search recipes"></div>'+
- '<div class="filter-row">'+['All','Quick','Family','Vegetarian','One pan','Budget'].map(f=>'<button class="filter-chip '+(recipeFilter===f?'active':'')+'" data-action="filter-recipes" data-filter="'+f+'">'+f+'</button>').join('')+'</div>'+
- '<div class="section-head"><div><p class="eyebrow">THE RECIPE BOX</p><h2>'+list.length+' ideas to cook</h2></div></div><div id="recipe-grid" class="recipe-grid">'+renderRecipeGrid(list)+'</div>';}
+function renderRecipeGrid(list){
+ if(!list.length)return '<div class="recipe-grid-empty">No recipes match those filters. Try another meal type or dietary need.</div>';
+ return list.map(r=>'<article class="recipe-card"><button class="recipe-open" type="button" data-recipe="'+r.id+'" aria-label="Open recipe '+esc(r.name)+'"><div class="recipe-photo">'+image(r.image,r.name)+'<span class="recipe-badge">'+esc(r.mealType)+' · '+r.time+' min</span></div><h3>'+esc(r.name)+'</h3><div class="recipe-card-tags">'+r.dietary.slice(0,2).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div><p>'+r.level+' · Serves '+r.serves+'</p></button><button class="recipe-fav" data-action="favorite" data-id="'+r.id+'" aria-label="'+(state.favorites.includes(r.id)?'Remove '+esc(r.name)+' from':'Save')+' favourites">'+(state.favorites.includes(r.id)?'♥':'♡')+'</button></article>').join('');
+}
+function renderRecipes(){
+ const list=filteredRecipes();
+ return '<div class="page-title-row"><div><p class="eyebrow">THE MEZELLO KITCHEN</p><h1>Recipe library</h1><p class="subtle">'+recipes.length+' recipes across breakfast, lunch and dinner.</p></div></div>'+
+ '<div class="search-wrap">'+icon('search')+'<input id="recipe-search" type="search" autocomplete="off" placeholder="Search recipes or ingredients" value="'+esc(searchQuery)+'" aria-label="Search recipes"></div>'+
+ '<div class="recipe-filter-label">MEAL TYPE</div><div class="meal-type-filter">'+['All','Breakfast','Lunch','Dinner'].map(f=>'<button class="filter-chip '+(recipeMealFilter===f?'active':'')+'" data-action="filter-meal-type" data-filter="'+f+'">'+f+'</button>').join('')+'</div>'+
+ '<div class="recipe-filter-label">DIETARY NEEDS</div><div class="dietary-filter-row">'+dietOptions.map(f=>'<button class="filter-chip '+(recipeDietFilter===f?'active':'')+'" data-action="filter-diet" data-filter="'+f+'">'+(f==='Any'?'Any diet':f)+'</button>').join('')+'</div>'+
+ '<div class="recipe-filter-label">MORE FILTERS</div><div class="filter-row">'+['All','Quick','Budget','Family','Meal prep','One pan','Comfort'].map(f=>'<button class="filter-chip '+(recipeFilter===f?'active':'')+'" data-action="filter-recipes" data-filter="'+f+'">'+f+'</button>').join('')+'</div>'+
+ '<div class="section-head"><div><p class="eyebrow">THE RECIPE BOX</p><h2>'+list.length+' recipes</h2></div><button class="text-link" data-action="clear-recipe-filters">Clear filters</button></div><div id="recipe-grid" class="recipe-grid">'+renderRecipeGrid(list)+'</div>';
+}
 function qtyText(q,unit){let n=Math.round(q*10)/10;if(unit==='g'&&n>=1000){n=Math.round(n/100)/10;unit='kg';}if(unit==='ml'&&n>=1000){n=Math.round(n/100)/10;unit='L';}return (Number.isInteger(n)?String(n):String(n).replace(/\.0$/,''))+' '+unit;}
 function shoppingItems(){
  const need={};
@@ -211,6 +199,7 @@ function renderSettings(){
  return '<div class="page-title-row"><div><p class="eyebrow">MAKE MEZELLO YOURS</p><h1>Settings</h1><p class="subtle">A few details help plan the right amount.</p></div></div>'+
  '<section class="settings-block"><p class="eyebrow">DEVICE STATUS</p><h3>'+(navigator.onLine?'You’re online':'You’re offline')+'</h3><p class="subtle">Meal plans, pantry items and preferences are stored on this iPhone. You can keep using Mezello offline after the app has loaded once while connected.</p><p class="settings-footnote">'+(storageState==='error'?'Mezello cannot currently confirm that changes are being saved. Export or restore a backup before clearing browser data.':'Your latest changes are saved on this device. Cloud sync is not enabled in this release.')+'</p></section>'+
  '<section class="settings-block"><p class="eyebrow">YOUR HOUSEHOLD</p><h3>Who are we cooking for?</h3><div class="field-row"><label for="adults">Adults</label><input id="adults" type="number" min="0" max="20" step="1" value="'+Number(state.household.adults)+'"></div><div class="field-row"><label for="children">Children</label><input id="children" type="number" min="0" max="20" step="1" value="'+Number(state.household.children)+'"></div><p class="settings-footnote">Recipe quantities are scaled to '+servings()+' total servings. Adjust these numbers whenever plans change.</p></section>'+
+ '<section class="settings-block"><p class="eyebrow">DIETARY PREFERENCE</p><h3>What should Mezello look for?</h3><div class="field-row"><label for="diet-default">Preferred diet</label><select id="diet-default">'+dietOptions.map(d=>'<option value="'+d+'" '+((state.dietaryPreference||'Any')===d?'selected':'')+'>'+(d==='Any'?'No preference':d)+'</option>').join('')+'</select></div><p class="settings-footnote">Used by Build My Plan. For allergies and coeliac disease, check exact packaged-product labels and cross-contact.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">GROCERY BUDGET</p><h3>Keep it flexible.</h3><div class="toggle-row"><label for="budget-enabled">Set an optional weekly target</label><input id="budget-enabled" type="checkbox" '+(state.budgetEnabled?'checked':'')+'></div><div class="field-row"><label for="budget-value">Weekly target (AUD)</label><input id="budget-value" type="number" min="0" step="5" placeholder="No limit" value="'+esc(state.budget||'')+'" '+(state.budgetEnabled?'':'disabled')+'></div><p class="settings-footnote">Live supermarket prices are not connected yet, so Mezello will not invent a basket total. The weekly target is saved for your plan.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">SHOPPING PREFERENCE</p><h3>Choose each week.</h3><div class="field-row"><label for="default-store">Preferred supermarket</label><select id="default-store"><option value="">Choose manually</option>'+stores.map(s=>'<option value="'+s+'" '+(state.supermarket===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div><p class="settings-footnote">Change the store any time from the Shopping List screen.</p></section>'+
  '<section class="settings-block"><p class="eyebrow">YOUR DATA</p><h3>Saved on this device</h3><p class="subtle">Meal plans, pantry data and preferences live in this browser. Cloud accounts and cross-device syncing are not enabled yet.</p><div class="inline-actions"><button class="secondary-btn btn-small" data-action="export-data">Export backup</button><button class="quiet-btn btn-small" data-action="import-data">Import backup</button><input type="file" id="import-file" accept="application/json" hidden></div></section>'+
@@ -226,20 +215,21 @@ function openModal(body){
 function openBudgetPlanModal(){
  const budget=esc(state.budget||'');
  openModal(modalTop('Plan my week')+
- '<p class="subtle">Set the amount you want to spend, choose your supermarket and decide how many dinners to plan.</p>'+
+ '<p class="subtle">Set your spend, choose your supermarket and select the dinners that suit your household.</p>'+
  '<form id="budget-plan-form">'+
  '<div class="form-field"><label for="planner-budget">Weekly grocery budget (AUD)</label><input id="planner-budget" name="budget" type="number" min="20" max="2000" step="5" value="'+budget+'" placeholder="e.g. 180" required></div>'+
  '<div class="form-field"><label for="planner-store">Where do you shop?</label><select id="planner-store" name="store" required><option value="">Choose a supermarket</option>'+stores.filter(s=>s!=='Other').map(s=>'<option value="'+s+'" '+(state.supermarket===s?'selected':'')+'>'+(s==='Aldi'?'ALDI':s)+'</option>').join('')+'<option value="Other" '+(state.supermarket==='Other'?'selected':'')+'>Other</option></select></div>'+
  '<div class="form-field"><label for="planner-count">How many dinners each week?</label><select id="planner-count" name="dinnerCount">'+[3,5,7].map(n=>'<option value="'+n+'" '+(state.dinnerCount===n?'selected':'')+'>'+n+' dinners</option>').join('')+'</select></div>'+
+ '<div class="form-field"><label for="planner-diet">Dietary preference</label><select id="planner-diet" name="dietaryPreference">'+dietOptions.map(d=>'<option value="'+d+'" '+((state.dietaryPreference||'Any')===d?'selected':'')+'>'+(d==='Any'?'No preference':d)+'</option>').join('')+'</select></div>'+
  '<div class="planner-household"><span>Cooking for</span><strong>'+servings()+' people</strong><span>Change household size in Settings</span></div>'+
- '<div class="notice"><span>ⓘ</span><span>Mezello can generate your dinners and combined ingredient list now. Live store prices are not connected yet, so your budget is a target — we cannot confirm the plan fits it until verified product prices are available.</span></div>'+
+ '<div class="notice"><span>ⓘ</span><span>Mezello will choose meals that match your selected diet and build the combined ingredient list. Store prices are not connected yet, so your budget is a target, not a verified total.</span></div>'+
  '<button class="primary-btn btn-full" type="submit">Build my meal plan '+icon('plus')+'</button></form>');
 }
-function dinnerRecipes(){
- return recipes.filter(r=>r.id!=='greek-yoghurt-bowl');
+function dinnerRecipes(preference=state.dietaryPreference||'Any'){
+ return recipes.filter(r=>r.mealType==='Dinner'&&(preference==='Any'||r.dietary.includes(preference)));
 }
-function chooseDinnerRecipes(count){
- const pool=dinnerRecipes();
+function chooseDinnerRecipes(count,preference=state.dietaryPreference||'Any'){
+ const pool=dinnerRecipes(preference);
  const offset=(Number(state.planGenerationCount)||0)%pool.length;
  const rotated=pool.slice(offset).concat(pool.slice(0,offset));
  return rotated.slice(0,Math.min(count,pool.length));
@@ -252,20 +242,24 @@ function dinnerDates(count){
 }
 function submitBudgetPlan(form){
  const data=new FormData(form);
- const budget=Number(data.get('budget')),store=String(data.get('store')||''),count=Number(data.get('dinnerCount'));
+ const budget=Number(data.get('budget')),store=String(data.get('store')||''),count=Number(data.get('dinnerCount')),dietaryPreference=String(data.get('dietaryPreference')||'Any');
  if(!Number.isFinite(budget)||budget<20||budget>2000){showToast('Enter a weekly budget between $20 and $2,000.');return;}
  if(!stores.includes(store)){showToast('Choose a supermarket first.');return;}
  if(![3,5,7].includes(count)){showToast('Choose 3, 5 or 7 dinners.');return;}
- const dates=weekDates(state.weekStart),chosenDates=dinnerDates(count),chosenRecipes=chooseDinnerRecipes(count);
+ if(!dietOptions.includes(dietaryPreference)){showToast('Choose a dietary preference.');return;}
+ const matching=dinnerRecipes(dietaryPreference);
+ if(matching.length<count){showToast('Only '+matching.length+' dinners match that preference. Choose fewer dinners or another diet.');return;}
+ const dates=weekDates(state.weekStart),chosenDates=dinnerDates(count),chosenRecipes=chooseDinnerRecipes(count,dietaryPreference);
  dates.forEach(date=>{delete state.plan[date+'|Dinner'];});
  chosenDates.forEach((date,index)=>{const recipe=chosenRecipes[index];if(recipe)state.plan[date+'|Dinner']=recipe.id;});
  state.budget=String(budget);
  state.budgetEnabled=true;
  state.supermarket=store;
  state.dinnerCount=count;
+ state.dietaryPreference=dietaryPreference;
  state.planGenerationCount=(Number(state.planGenerationCount)||0)+1;
  state.checked={};
- state.lastGeneratedPlan={weekStart:state.weekStart,builtAt:new Date().toISOString(),dinnerCount:count,recipeIds:chosenRecipes.map(r=>r.id),budget:String(budget),supermarket:store};
+ state.lastGeneratedPlan={weekStart:state.weekStart,builtAt:new Date().toISOString(),dinnerCount:count,recipeIds:chosenRecipes.map(r=>r.id),budget:String(budget),supermarket:store,dietaryPreference};
  const refreshedItems=shoppingItems();
  save();
  activeDate=chosenDates[0];
@@ -274,15 +268,14 @@ function submitBudgetPlan(form){
  render();
  showToast(count+' dinners added. Shopping list refreshed with '+refreshedItems.length+' items.');
 }
-
 function openSwapMealModal(date,type){
  const currentId=state.plan[date+'|'+type];
- const available=recipes.filter(r=>type!=='Dinner'||r.id!=='greek-yoghurt-bowl');
+ const available=recipes.filter(r=>r.mealType===type);
  openModal(modalTop('Swap '+type.toLowerCase())+'<p class="subtle">Choose a different recipe. Your shopping list will recalculate when you save.</p><form id="swap-meal-form" data-date="'+date+'" data-type="'+type+'"><div class="form-field"><label for="swap-recipe">Replace with</label><select id="swap-recipe" name="recipe">'+available.map(r=>'<option value="'+r.id+'" '+(r.id===currentId?'selected':'')+'>'+esc(r.name)+' · '+r.time+' min</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Swap meal and update list</button></form>');
 }
 function submitSwapMeal(form){
- const date=form.dataset.date,type=form.dataset.type,data=new FormData(form),id=String(data.get('recipe')||'');
- if(!recipeById(id)){showToast('Choose a valid recipe.');return;}
+ const date=form.dataset.date,type=form.dataset.type,data=new FormData(form),id=String(data.get('recipe')||''),recipe=recipeById(id);
+ if(!recipe||recipe.mealType!==type){showToast('Choose a recipe for this meal slot.');return;}
  state.plan[date+'|'+type]=id;
  state.checked={};
  if(state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart){
@@ -293,10 +286,9 @@ function submitSwapMeal(form){
  save();closeModal();render();
  showToast('Meal swapped. Shopping list refreshed to '+refreshedItems.length+' items.');
 }
-
 function openMealModal(date,type,recipeId){
- const d=date||activeDate,t=type||'Dinner';
- openModal(modalTop('Add a meal')+'<p class="subtle">Choose a recipe and where it belongs in your week.</p><form id="meal-form"><div class="form-field"><label for="meal-recipe">Recipe</label><select id="meal-recipe" name="recipe" required>'+recipes.map(r=>'<option value="'+r.id+'" '+(recipeId===r.id?'selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></div><div class="form-field"><label for="meal-date">Day</label><select id="meal-date" name="date">'+weekDates(state.weekStart).map(day=>'<option value="'+day+'" '+(d===day?'selected':'')+'>'+longDate(day)+'</option>').join('')+'</select></div><div class="form-field"><label for="meal-type">Meal</label><select id="meal-type" name="type">'+['Breakfast','Lunch','Dinner'].map(x=>'<option '+(t===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Add to meal plan</button></form>');
+ const d=date||activeDate,t=type||'Dinner',available=recipes.filter(r=>r.mealType===t);
+ openModal(modalTop('Add '+t.toLowerCase())+'<p class="subtle">Choose a '+t.toLowerCase()+' recipe for this day.</p><form id="meal-form"><div class="form-field"><label for="meal-recipe">Recipe</label><select id="meal-recipe" name="recipe" required>'+available.map(r=>'<option value="'+r.id+'" '+(recipeId===r.id?'selected':'')+'>'+esc(r.name)+' · '+r.time+' min</option>').join('')+'</select></div><input type="hidden" name="type" value="'+t+'"><div class="form-field"><label for="meal-date">Day</label><select id="meal-date" name="date">'+weekDates(state.weekStart).map(day=>'<option value="'+day+'" '+(d===day?'selected':'')+'>'+longDate(day)+'</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Add to meal plan</button></form>');
 }
 function openPantryModal(){
  openModal(modalTop('Add pantry item')+'<p class="subtle">Add what you already have at home.</p><form id="pantry-form"><div class="form-field"><label for="pantry-name">Ingredient</label><input id="pantry-name" name="name" placeholder="e.g. Brown rice" required></div><div class="inline-actions"><div class="form-field" style="flex:1"><label for="pantry-qty">Quantity</label><input id="pantry-qty" name="qty" type="number" min="0" step="0.1" placeholder="1" required></div><div class="form-field" style="flex:1"><label for="pantry-unit">Unit</label><select id="pantry-unit" name="unit"><option>g</option><option>kg</option><option>ml</option><option>L</option><option>each</option><option>pack</option><option>can</option></select></div></div><div class="form-field"><label for="pantry-category">Aisle</label><select id="pantry-category" name="category">'+categories.map(x=>'<option>'+x+'</option>').join('')+'</select></div><div class="form-field"><label for="pantry-expiry">Use by (optional)</label><input id="pantry-expiry" name="expiry" type="date"></div><button class="primary-btn btn-full" type="submit">Save pantry item</button></form>');
@@ -305,15 +297,28 @@ function openShopItemModal(){
  openModal(modalTop('Add to shopping list')+'<form id="shop-form"><div class="form-field"><label for="shop-name">Item</label><input id="shop-name" name="name" placeholder="e.g. Dishwashing liquid" required></div><div class="inline-actions"><div class="form-field" style="flex:1"><label for="shop-qty">Quantity</label><input id="shop-qty" name="qty" type="number" min="0.1" step="0.1" value="1" required></div><div class="form-field" style="flex:1"><label for="shop-unit">Unit</label><select id="shop-unit" name="unit"><option>each</option><option>pack</option><option>g</option><option>kg</option><option>ml</option><option>L</option><option>can</option></select></div></div><div class="form-field"><label for="shop-category">Aisle</label><select id="shop-category" name="category">'+categories.map(x=>'<option>'+x+'</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Add item</button></form>');
 }
 function openRecipe(id){
- const r=recipeById(id);if(!r)return;const factor=servings()/r.serves;
- openModal(modalTop('Recipe')+image(r.image,r.name,'recipe-detail-photo')+'<h1 class="recipe-detail-title">'+esc(r.name)+'</h1><p class="subtle">'+esc(r.desc)+'</p><div class="detail-stats"><span class="detail-stat">◷ '+r.time+' min</span><span class="detail-stat">✦ '+r.level+'</span><span class="detail-stat">♧ Serves '+servings()+'</span></div><div class="section-head"><div><p class="eyebrow">WHAT YOU’LL NEED</p><h2 style="font-size:21px">Ingredients</h2></div><span class="subtle">Scaled for '+servings()+'</span></div>'+r.ingredients.map(i=>'<div class="ingredient-line"><span>'+esc(i[0])+'</span><span>'+qtyText(i[1]*factor,i[2])+'</span></div>').join('')+'<div class="section-head"><div><p class="eyebrow">LET’S GET COOKING</p><h2 style="font-size:21px">Method</h2></div></div>'+r.steps.map((s,i)=>'<div class="method-step"><b>'+(i+1)+'</b><span>'+esc(s)+'</span></div>').join('')+'<div class="inline-actions" style="margin-top:18px"><button class="primary-btn" style="flex:1" data-action="add-recipe-to-plan" data-id="'+r.id+'">Add to meal plan</button><button class="secondary-btn" data-action="favorite" data-id="'+r.id+'">'+(state.favorites.includes(r.id)?'♥ Saved':'♡ Save')+'</button></div>');
+ const r=recipeById(id);if(!r)return;
+ const factor=servings()/r.serves;
+ const dietaryMarkup='<div class="recipe-detail-tags">'+r.dietary.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>';
+ const allergenText=r.allergens&&r.allergens.length?'Contains: '+r.allergens.map(esc).join(', '):'No common allergens are listed in these ingredients.';
+ openModal(
+  modalTop('Recipe')+image(r.image,r.name,'recipe-detail-photo')+
+  '<h1 class="recipe-detail-title">'+esc(r.name)+'</h1><p class="subtle">'+esc(r.desc)+'</p>'+dietaryMarkup+
+  '<div class="detail-stats"><span class="detail-stat">'+esc(r.mealType)+'</span><span class="detail-stat">◷ '+r.time+' min</span><span class="detail-stat">✦ '+r.level+'</span><span class="detail-stat">♧ Serves '+servings()+'</span></div>'+
+  '<section class="recipe-allergen-panel"><p class="eyebrow">INGREDIENT ALLERGENS</p><p><strong>'+allergenText+'</strong></p><small>Check exact product labels, may-contain statements and kitchen cross-contact before serving anyone with an allergy or coeliac disease. Dietary tags describe the listed ingredients and are not a medical or allergen-safety guarantee.</small></section>'+
+  '<div class="section-head"><div><p class="eyebrow">WHAT YOU’LL NEED</p><h2 style="font-size:21px">Ingredients</h2></div><span class="subtle">Scaled for '+servings()+'</span></div>'+
+  r.ingredients.map(i=>'<div class="ingredient-line"><span>'+esc(i[0])+'</span><span>'+qtyText(i[1]*factor,i[2])+'</span></div>').join('')+
+  '<div class="section-head"><div><p class="eyebrow">LET’S GET COOKING</p><h2 style="font-size:21px">Method</h2></div></div>'+
+  r.steps.map((step,i)=>'<div class="method-step"><b>'+(i+1)+'</b><span>'+esc(step)+'</span></div>').join('')+
+  '<div class="inline-actions" style="margin-top:18px"><button class="primary-btn" style="flex:1" data-action="add-recipe-to-plan" data-id="'+r.id+'">Add to '+r.mealType.toLowerCase()+' plan</button><button class="secondary-btn" data-action="favorite" data-id="'+r.id+'">'+(state.favorites.includes(r.id)?'♥ Saved':'♡ Save')+'</button></div>'
+ );
 }
 function closeModal(){
  modalRoot.innerHTML='';
  if(returnFocus&&typeof returnFocus.focus==='function')returnFocus.focus({preventScroll:true});
  returnFocus=null;
 }
-function submitMeal(form){const d=new FormData(form),date=d.get('date'),type=d.get('type');state.plan[date+'|'+type]=d.get('recipe');activeDate=date;save();closeModal();render();showToast('Added to your meal plan.');}
+function submitMeal(form){const d=new FormData(form),date=d.get('date'),type=d.get('type'),recipe=recipeById(d.get('recipe'));if(!recipe||recipe.mealType!==type){showToast('Choose a recipe for the selected meal slot.');return;}state.plan[date+'|'+type]=recipe.id;activeDate=date;save();closeModal();render();showToast('Added to your meal plan. Shopping list updated.');}
 function submitPantry(form){const d=new FormData(form),name=String(d.get('name')).trim();if(!name)return;state.pantry.push({id:'p'+Date.now(),name:name,qty:Number(d.get('qty')),unit:d.get('unit'),category:d.get('category'),expiry:d.get('expiry')||''});save();closeModal();render();showToast('Pantry updated.');}
 function submitShop(form){const d=new FormData(form),name=String(d.get('name')).trim();if(!name)return;const id='m'+Date.now();state.manualItems.push({key:'manual-'+id,id:id,name:name,qty:Number(d.get('qty')),unit:d.get('unit'),category:d.get('category')});save();closeModal();render();showToast('Added to your shopping list.');}
 function copyShoppingList(){
@@ -361,6 +366,9 @@ function handleClick(e){
  else if(a==='configure-budget-plan')openBudgetPlanModal();
  else if(a==='remove-meal'){delete state.plan[b.dataset.date+'|'+b.dataset.type];save();render();showToast('Meal removed.');}
  else if(a==='filter-recipes'){recipeFilter=b.dataset.filter;render();}
+ else if(a==='filter-meal-type'){recipeMealFilter=b.dataset.filter;render();}
+ else if(a==='filter-diet'){recipeDietFilter=b.dataset.filter;render();}
+ else if(a==='clear-recipe-filters'){recipeFilter='All';recipeMealFilter='All';recipeDietFilter='Any';searchQuery='';render();}
  else if(a==='favorite'){const id=b.dataset.id;if(!id)return;state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):state.favorites.concat(id);save();if(modalRoot.innerHTML)openRecipe(id);else{const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}}
  else if(a==='set-store'){state.supermarket=b.dataset.store;save();render();showToast('Shopping store set to '+state.supermarket+'.');}
  else if(a==='add-pantry')openPantryModal();
@@ -370,7 +378,7 @@ function handleClick(e){
  else if(a==='clear-checked'){state.checked={};save();render();showToast('Checked items cleared.');}
  else if(a==='export-data')exportData();
  else if(a==='import-data')document.getElementById('import-file').click();
- else if(a==='add-recipe-to-plan'){const id=b.dataset.id;closeModal();openMealModal(activeDate,'Dinner',id);}
+ else if(a==='add-recipe-to-plan'){const id=b.dataset.id,recipe=recipeById(id);closeModal();openMealModal(activeDate,recipe?recipe.mealType:'Dinner',id);}
 }
 document.addEventListener('click',handleClick);
 document.addEventListener('submit',e=>{if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}if(e.target.id==='pantry-form'){e.preventDefault();submitPantry(e.target);}if(e.target.id==='shop-form'){e.preventDefault();submitShop(e.target);}if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}});
@@ -381,6 +389,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='budget-enabled'){state.budgetEnabled=e.target.checked;save();render();}
  if(e.target.id==='budget-value'){state.budget=e.target.value;save();}
  if(e.target.id==='default-store'){state.supermarket=e.target.value;save();showToast('Shopping preference saved.');}
+ if(e.target.id==='diet-default'){state.dietaryPreference=dietOptions.includes(e.target.value)?e.target.value:'Any';save();showToast('Dietary preference saved.');}
  if(e.target.id==='import-file'){importData(e.target.files[0]);e.target.value='';}
 });
 function updateConnectionStatus(){

@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.0.8** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.1.0** is the first working product foundation: a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -90,3 +90,9 @@ The Shop tab calculates directly from the current week's meal plan every time it
 ### 0.0.8 — reliable app update checks
 
 Mezello checks for a service-worker update on launch, when the PWA returns to the foreground, and when the device reconnects. New workers activate immediately and the page reloads once the new worker takes control. Each Pages deployment has a unique cache namespace based on its commit.
+
+## Version 0.1.0 — Recipe library
+
+The app contains 72 recipes across 24 breakfasts, 24 lunches and 24 dinners. Every record has a unique photo URL, serving count, cook time, ingredients and quantities, aisle categories, method steps, dietary tags and a list of common allergens declared in its ingredients. Search and filters cover meal type and dietary needs. Meal pickers offer only recipes appropriate to the selected slot, and Build My Plan filters the dinner selection by the saved dietary preference.
+
+Dietary tags describe the ingredients listed in the recipe. They are not a medical or allergen-safety guarantee. Check exact packaged-product labels, advisory statements and kitchen cross-contact, particularly for allergies and coeliac disease.

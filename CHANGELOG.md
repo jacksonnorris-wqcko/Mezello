@@ -70,3 +70,13 @@
 - Checks for an updated service worker on initial launch, when the app returns to the foreground, and when connectivity returns.
 - Keeps automatic activation and reload when a new service worker takes control.
 - The Pages workflow stamps each deployment commit into the shell URLs and cache name, so releases use a fresh cache namespace.
+
+## 0.1.0 — 72-recipe foundation
+
+- Added 72 recipes across 24 breakfasts, 24 lunches and 24 dinners.
+- Each recipe has a unique photo URL, meal type, serving count, cook time, ingredients with quantities and aisle categories, method, dietary labels and common ingredient-allergen flags.
+- Added recipe filters for meal type and vegetarian, vegan, pescatarian, gluten-free, dairy-free, egg-free, nut-free, low-carb and high-protein preferences.
+- Meal pickers now show only recipes for the selected breakfast, lunch or dinner slot.
+- Build My Plan filters the dinner pool by selected dietary preference and validates enough matching recipes exist before replacing the current plan.
+- Recipe details show dietary labels and common declared ingredient allergens with a warning to check packaged labels and cross-contact.
+- Preserved the existing local storage key and the existing saved recipe IDs.

@@ -63,3 +63,13 @@ The app now collects budget, supermarket and dinner count (3, 5 or 7), generates
 - Dinner swaps update the underlying plan and shopping calculation; old checked items reset after a swap.
 - Recipe ingredients and matching manual grocery lines are combined when ingredient names and units match.
 - Seven dinner recipes were added to improve generator variety.
+
+## 0.1.0 — Recipe content foundation
+
+- 72 recipes across 24 breakfasts, 24 lunches and 24 dinners.
+- Each recipe has a distinct photo URL, ingredient quantities and aisle categories, method, servings, time, dietary attributes and common ingredient-allergen flags.
+- Supported dietary preferences: vegetarian, vegan, pescatarian, gluten-free, dairy-free, egg-free, nut-free, low-carb and high-protein.
+- Recipe browser filters by meal type, dietary preference and lifestyle tags; search covers names, descriptions and ingredients.
+- Breakfast and lunch pickers are restricted to matching meal types.
+- Build My Plan filters dinners by selected preference and validates that enough matching choices exist before replacing the current dinner plan.
+- Recipe details display common allergens declared by the recipe ingredients and warn users to check product labels and cross-contact.
