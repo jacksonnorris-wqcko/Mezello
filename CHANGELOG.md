@@ -147,3 +147,12 @@
 - Added detailed ingredient quantities, aisle categories, preparation methods, cook times, servings, dietary tags and allergen declarations.
 - Loaded expansions through separate modules to preserve the original recipe catalogue and saved recipe identifiers.
 - Added a branded photo-coming-soon image for new recipes without a verified matching dish photograph.
+
+
+## 0.6.1 — Complete recipe photography
+
+- Added matching food photography to all 52 new lunch and all 52 new dinner recipes.
+- Removed all photo-coming-soon placeholders from the 176-recipe catalogue.
+- Kept image assignment keyed by recipe ID so recipe ordering cannot shuffle images.
+- Preserved recipe names, ingredients, methods, servings, tags, favourites and saved plan identifiers.
+- Documented photo-source and licensing review requirements.
