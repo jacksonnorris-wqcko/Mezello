@@ -156,3 +156,19 @@
 - Kept image assignment keyed by recipe ID so recipe ordering cannot shuffle images.
 - Preserved recipe names, ingredients, methods, servings, tags, favourites and saved plan identifiers.
 - Documented photo-source and licensing review requirements.
+
+
+## 0.7.0 — Woolworths receipt-based budget pricing
+
+- Added a local Woolworths receipt price book stored in browser storage.
+- Added bulk receipt-line entry with exact Mezello ingredient matching and pack/unit validation.
+- Converts receipt prices into comparable ingredient rates and applies the latest matching dated price to the shopping list.
+- Displays Woolworths receipt subtotals, guide-estimate subtotals and unpriced items separately.
+- Includes receipt prices in JSON backup and restore. No API, account, subscription, paid requests or automated retailer website retrieval.
+
+## 0.7.1 — More realistic Woolworths basket costs
+
+- Fixed-size products now round up to the number of packs required for the shopping-list quantity, so the estimate reflects checkout packs rather than only the recipe portion cost.
+- Added a weighed-item option for variable-weight products such as loose produce, priced proportionally per kg or litre.
+- Flags receipt prices older than 60 days; stale prices do not count as a verified Woolworths budget result.
+- Clarified the pack-versus-weighed choice and source detail in the Shop screen.
