@@ -193,7 +193,7 @@ function renderPriceBreakdown(estimate){
  }).join('')+'</div>';
 }
 function renderPriceIntelligence(items){
- const p=window.MEZELLO_PRICING,e=p.estimate(items),budget=state.budgetEnabled?Number(state.budget):0;
+ const p=window.MEZELLO_PRICING;p.setRetailer(state.supermarket);const e=p.estimate(items),budget=state.budgetEnabled?Number(state.budget):0;
  const status=e.woolworthsComplete?'Receipt prices cover every line':e.wooliesCount?'Partly priced from Woolworths receipts':'Waiting for your Woolworths receipt prices';
  const coverage=e.wooliesCount+' Woolworths-priced · '+e.guideCount+' guide estimates · '+e.unpricedCount+' unpriced';
  const total=e.matchedCount?'$'+e.total.toFixed(2):'—';
@@ -463,7 +463,7 @@ function openLocalPriceBook(){
  openModal(modalTop('Grocery price book')+'<p class="subtle">Enter a price per kilogram, litre or item. Guide prices can be edited and stay on this device.</p><form id="price-book-form">'+items.map(i=>'<div class="field-row"><label for="price-'+safeId(i.id)+'">'+esc(i.name)+' <small>('+esc(i.unitLabel)+')</small></label><input id="price-'+safeId(i.id)+'" name="'+esc(i.id)+'" type="number" min="0" step="0.01" value="'+(i.price==null?'':Number(i.price).toFixed(2))+'"></div>').join('')+'<div class="inline-actions"><button class="primary-btn" type="submit">Save prices</button><button class="quiet-btn" type="button" data-action="close-modal">Cancel</button></div></form>');
 }
 function optimiseCurrentWeekForBudget(){
- const pricing=window.MEZELLO_PRICING,budget=state.budgetEnabled?Number(state.budget):0;
+ const pricing=window.MEZELLO_PRICING;pricing.setRetailer(state.supermarket);const budget=state.budgetEnabled?Number(state.budget):0;
  if(!Number.isFinite(budget)||budget<=0){showToast('Set a weekly grocery budget first.');openBudgetPlanModal();return;}
  const slots=getMeals().map(x=>({key:x.date+'|'+x.type,type:x.type,recipeId:x.recipe.id}));
  if(!slots.length){showToast('Build your weekly meal plan before optimising.');setView('plan');return;}
