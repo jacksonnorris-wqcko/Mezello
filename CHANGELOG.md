@@ -172,3 +172,13 @@
 - Added a weighed-item option for variable-weight products such as loose produce, priced proportionally per kg or litre.
 - Flags receipt prices older than 60 days; stale prices do not count as a verified Woolworths budget result.
 - Clarified the pack-versus-weighed choice and source detail in the Shop screen.
+
+
+## 0.7.2 — Weekly meal review and quick swaps
+
+- Added a full seven-day meal overview after the weekly plan builder runs.
+- Shows all planned breakfasts, lunches and dinners in day sections, each with the recipe photo and cook-time detail.
+- Added per-meal Change, Lock/Unlock and Remove controls, plus Add controls for empty slots.
+- Added a searchable photo-led replacement picker. Selecting a replacement changes just that meal, preserves the rest of the week and refreshes the shopping list.
+- Retained the Day view for focused editing and added a Week overview / Day view toggle.
+- Updated the offline cache namespace.
