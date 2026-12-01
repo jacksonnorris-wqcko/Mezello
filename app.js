@@ -188,7 +188,7 @@ function priceSummaryCard(estimate){
 function renderPriceBreakdown(estimate){
  return '<div class="price-breakdown-store"><strong>Ingredient price sources</strong>'+estimate.lines.map(line=>{
   if(line.status!=='matched')return '<div class="price-breakdown-line unmatched"><span>'+esc(line.requiredName)+'<small>No matching Woolworths receipt price or guide estimate</small></span><strong>—</strong></div>';
-  const detail=line.priceSource==='woolworths'?'Woolworths receipt · '+esc(line.productName)+' · '+esc(line.packLabel)+' · '+(line.purchaseDate||'date not recorded')+(line.stale?' · older than 60 days':''):'Guide estimate · not a Woolworths shelf price';
+  const detail=line.priceSource==='woolworths'?'Woolworths receipt · '+esc(line.productName)+' · '+esc(line.packLabel)+' · '+esc(line.sellingMode)+' · '+(line.purchaseDate||'date not recorded')+(line.stale?' · older than 60 days':''):'Guide estimate · not a Woolworths shelf price';
   return '<div class="price-breakdown-line"><span>'+esc(line.requiredName)+'<small>'+esc(String(line.required))+' '+esc(line.unit)+' · '+detail+'</small></span><strong>$'+line.lineTotal.toFixed(2)+'</strong></div>';
  }).join('')+'</div>';
 }
