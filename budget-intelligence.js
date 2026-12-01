@@ -59,9 +59,12 @@ function estimateItem(i){
  if(!Number.isFinite(qty)||qty<0)return {status:'unmatched',name:i.name};
  const record=activeRetailer==='Woolworths'?priceRecordFor(i):null;
  if(record&&meta){
-  const lineTotal=Math.round(qty*meta.factor*Number(record.rate)*100)/100;
   const days=Math.max(0,Math.floor((Date.now()-new Date((record.purchaseDate||record.createdAt).slice(0,10)+'T12:00:00').getTime())/86400000));
-  return {status:'matched',name:i.name,productName:record.productName,productSize:'per '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:'woolworths',priceSourceLabel:'Woolworths receipt',purchaseDate:record.purchaseDate,daysOld:days,stale:days>60,packLabel:record.packQty+' '+record.packUnit,packPrice:Number(record.packPrice),recordId:record.id};
+  const stale=days>60,packMeta=unitMeta(record.packUnit),requiredBase=qty*meta.factor,receiptPackBase=Number(record.packQty)*(packMeta?packMeta.factor:1);
+  const sellingMode=record.sellingMode==='weight'?'weight':'pack';
+  const packsRequired=sellingMode==='weight'?1:Math.max(1,Math.ceil((requiredBase-1e-9)/receiptPackBase));
+  const lineTotal=Math.round((sellingMode==='weight'?requiredBase*Number(record.rate):packsRequired*Number(record.packPrice))*100)/100;
+  return {status:'matched',name:i.name,productName:record.productName,productSize:'per '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:'woolworths',priceSourceLabel:'Woolworths receipt',purchaseDate:record.purchaseDate,daysOld:days,stale,packLabel:record.packQty+' '+record.packUnit,sellingMode,packsRequired,packPrice:Number(record.packPrice),recordId:record.id};
  }
  return estimateGuideItem(i);
 }
@@ -69,8 +72,8 @@ function estimate(items){
  const lines=(items||[]).map(i=>({...estimateItem(i),requiredName:i.name,required:i.remaining??i.qty,unit:i.unit,category:i.category}));
  const woolies=lines.filter(x=>x.status==='matched'&&x.priceSource==='woolworths'),guide=lines.filter(x=>x.status==='matched'&&x.priceSource==='guide'),unpriced=lines.filter(x=>x.status!=='matched');
  const sum=a=>Math.round(a.reduce((n,x)=>n+x.lineTotal,0)*100)/100;
- const wooliesTotal=sum(woolies),guideTotal=sum(guide);
- return {retailerName:activeRetailer,total:Math.round((wooliesTotal+guideTotal)*100)/100,wooliesTotal,guideTotal,matchedCount:woolies.length+guide.length,wooliesCount:woolies.length,guideCount:guide.length,unpricedCount:unpriced.length,lineCount:lines.length,complete:!!lines.length&&!unpriced.length,woolworthsComplete:!!lines.length&&woolies.length===lines.length,lines};
+ const wooliesTotal=sum(woolies),guideTotal=sum(guide),staleWoolworthsCount=woolies.filter(x=>x.stale).length;
+ return {retailerName:activeRetailer,total:Math.round((wooliesTotal+guideTotal)*100)/100,wooliesTotal,guideTotal,matchedCount:woolies.length+guide.length,wooliesCount:woolies.length,guideCount:guide.length,unpricedCount:unpriced.length,staleWoolworthsCount,lineCount:lines.length,complete:!!lines.length&&!unpriced.length,woolworthsComplete:!!lines.length&&woolies.length===lines.length&&staleWoolworthsCount===0,lines};
 }
 function listPriceItems(){return Object.entries(D).map(([id,v])=>({id,name:id.replace(/\b\w/g,c=>c.toUpperCase()),unitLabel:v[0]==='kg'?'$/kg':v[0]==='L'?'$/L':'$/each',price:read()[id]??null}));}
 function savePriceBook(values){const x=read();Object.entries(values).forEach(([id,v])=>{if(!D[id])return;if(v==='')delete x[id];else{const n=Number(v);if(Number.isFinite(n)&&n>=0&&n<=10000)x[id]=n;}});localStorage.setItem(K,JSON.stringify(x));}
@@ -81,8 +84,8 @@ function parseReceiptRows(text,purchaseDate){
  if(!lines.length)return {rows,errors:['Paste at least one receipt line.']};
  lines.forEach(({line,number})=>{
   const parts=line.split('|').map(x=>x.trim());
-  if(parts.length!==5){errors.push('Line '+number+': use Product | Ingredient | Pack qty | Unit | Pack price.');return;}
-  const [productName,ingredientText,qtyText,unitText,priceText]=parts,ingredientKey=norm(ingredientText),ingredientName=ix.map.get(ingredientKey),qty=Number(qtyText),price=Number(priceText.replace(/[$,\s]/g,''));
+  if(parts.length!==5&&parts.length!==6){errors.push('Line '+number+': use Product | Ingredient | Pack qty | Unit | Pack price | pack/weight.');return;}
+  const [productName,ingredientText,qtyText,unitText,priceText,modeText='pack']=parts,ingredientKey=norm(ingredientText),ingredientName=ix.map.get(ingredientKey),qty=Number(qtyText),price=Number(priceText.replace(/[$,\s]/g,'')),sellingMode=norm(modeText)||'pack';
   const meta=unitMeta(unitText);
   if(!productName){errors.push('Line '+number+': product name is missing.');return;}
   if(!ingredientName){errors.push('Line '+number+': “'+ingredientText+'” is not an ingredient name in Mezello.');return;}
@@ -91,8 +94,10 @@ function parseReceiptRows(text,purchaseDate){
   const supported=(ix.units.get(ingredientKey)||[]).some(x=>x.group===meta.group&&x.unit===meta.unit);
   if(!supported){errors.push('Line '+number+': '+unitText+' does not match the recipe units for '+ingredientName+'.');return;}
   if(!Number.isFinite(price)||price<=0||price>10000){errors.push('Line '+number+': pack price must be greater than $0 and less than $10,000.');return;}
+  if(!['pack','weight'].includes(sellingMode)){errors.push('Line '+number+': choose pack or weight as the final field.');return;}
+  if(sellingMode==='weight'&&!['mass','volume'].includes(meta.group)){errors.push('Line '+number+': weight mode is only for products sold by weight or volume.');return;}
   const amount=qty*meta.factor,rate=price/amount;
-  rows.push({id:'ww-'+Date.now().toString(36)+'-'+number.toString(36)+'-'+Math.random().toString(36).slice(2,7),ingredientName,ingredientKey,productName,packQty:qty,packUnit:unitText,packPrice:price,baseGroup:meta.group,baseUnit:meta.unit,rate,rateUnit:meta.group==='mass'?'kg':meta.group==='volume'?'L':meta.unit,purchaseDate,createdAt:new Date().toISOString(),retailer:'Woolworths'});
+  rows.push({id:'ww-'+Date.now().toString(36)+'-'+number.toString(36)+'-'+Math.random().toString(36).slice(2,7),ingredientName,ingredientKey,productName,packQty:qty,packUnit:unitText,packPrice:price,baseGroup:meta.group,baseUnit:meta.unit,rate,rateUnit:meta.group==='mass'?'kg':meta.group==='volume'?'L':meta.unit,sellingMode,purchaseDate,createdAt:new Date().toISOString(),retailer:'Woolworths'});
  });
  return {rows,errors};
 }
