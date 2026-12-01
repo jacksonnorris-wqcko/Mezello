@@ -194,7 +194,7 @@ function renderPriceBreakdown(estimate){
 }
 function renderPriceIntelligence(items){
  const p=window.MEZELLO_PRICING;p.setRetailer(state.supermarket);const e=p.estimate(items),budget=state.budgetEnabled?Number(state.budget):0;
- const status=e.woolworthsComplete?'Receipt prices cover every line':e.wooliesCount?'Partly priced from Woolworths receipts':'Waiting for your Woolworths receipt prices';
+ const status=state.supermarket!=='Woolworths'?'Choose Woolworths to apply saved receipt prices':e.woolworthsComplete?'Receipt prices cover every line':e.wooliesCount?'Partly priced from Woolworths receipts':'Waiting for your Woolworths receipt prices';
  const coverage=e.wooliesCount+' Woolworths-priced · '+e.guideCount+' guide estimates · '+e.unpricedCount+' unpriced';
  const total=e.matchedCount?'$'+e.total.toFixed(2):'—';
  const split=e.guideCount||e.unpricedCount?'<small>Includes $'+e.wooliesTotal.toFixed(2)+' from Woolworths receipts'+(e.guideCount?' + $'+e.guideTotal.toFixed(2)+' guide estimates':'')+(e.unpricedCount?' · '+e.unpricedCount+' items still need a price':'')+'</small>':'<small>Calculated from your recorded Woolworths receipt prices</small>';
@@ -270,7 +270,7 @@ function openBudgetPlanModal(){
  '<div class="form-field"><label for="planner-exclusions">Ingredients to leave out</label><input id="planner-exclusions" name="excludedIngredients" value="'+esc((state.dietaryExclusions||[]).join(', '))+'" placeholder="e.g. mushrooms, coriander"><small>Separate ingredients with commas. Matching recipes will be left out.</small></div>'+
  '<div class="planner-household"><span>Cooking for</span><strong>'+servings()+' people</strong><span>Recipe quantities scale to your household size.</span></div>'+
  '<div class="planner-lock-note"><strong>'+state.mealLocks.filter(key=>weekDates(state.weekStart).includes(key.split('|')[0])).length+' locked meals</strong><span>Locked meals stay in place when you rebuild the week. Unlock a meal in the planner to let Mezello replace it.</span></div>'+
- '<div class="notice"><span>ⓘ</span><span>Mezello selects recipes using your diet and excluded ingredients, then updates the Shop list. The local price book provides indicative estimates, not live supermarket prices.</span></div>'+
+ '<div class="notice"><span>ⓘ</span><span>Mezello selects recipes using your diet and excluded ingredients, then updates the Shop list. Woolworths receipt prices are used where available. Missing prices fall back to clearly labelled guide estimates; the basket is only confirmed when every item has a Woolworths receipt price.</span></div>'+
  '<button class="primary-btn btn-full" type="submit">Build my meal plan '+icon('plus')+'</button></form>');
 }
 function eligibleRecipes(type,preference=state.dietaryPreference||'Any',exclusions=state.dietaryExclusions||[]){
