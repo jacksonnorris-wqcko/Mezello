@@ -194,8 +194,8 @@ function renderPriceBreakdown(estimate){
 }
 function renderPriceIntelligence(items){
  const p=window.MEZELLO_PRICING;p.setRetailer(state.supermarket);const e=p.estimate(items),budget=state.budgetEnabled?Number(state.budget):0;
- const status=state.supermarket!=='Woolworths'?'Choose Woolworths to apply saved receipt prices':e.woolworthsComplete?'Receipt prices cover every line':e.wooliesCount?'Partly priced from Woolworths receipts':'Waiting for your Woolworths receipt prices';
- const coverage=e.wooliesCount+' Woolworths-priced · '+e.guideCount+' guide estimates · '+e.unpricedCount+' unpriced';
+ const status=state.supermarket!=='Woolworths'?'Choose Woolworths to apply saved receipt prices':e.staleWoolworthsCount?'Some saved Woolworths prices are older than 60 days and need refreshing':e.woolworthsComplete?'Recent Woolworths receipt prices cover every line':e.wooliesCount?'Partly priced from Woolworths receipts':'Waiting for your Woolworths receipt prices';
+ const coverage=e.wooliesCount+' Woolworths-priced · '+e.guideCount+' guide estimates · '+e.unpricedCount+' unpriced'+(e.staleWoolworthsCount?' · '+e.staleWoolworthsCount+' stale':'');
  const total=e.matchedCount?'$'+e.total.toFixed(2):'—';
  const split=e.guideCount||e.unpricedCount?'<small>Includes $'+e.wooliesTotal.toFixed(2)+' from Woolworths receipts'+(e.guideCount?' + $'+e.guideTotal.toFixed(2)+' guide estimates':'')+(e.unpricedCount?' · '+e.unpricedCount+' items still need a price':'')+'</small>':'<small>Calculated from your recorded Woolworths receipt prices</small>';
  const budgetState=budget?'<span class="price-budget-state '+(e.woolworthsComplete?(e.total<=budget?'within':'over'):'incomplete')+'">'+(e.woolworthsComplete?(e.total<=budget?'Within budget target':'Over target by $'+(e.total-budget).toFixed(2)):'Not verified against Woolworths prices')+'</span>':'';
