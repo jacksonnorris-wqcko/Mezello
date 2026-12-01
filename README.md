@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.1** includes the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.7.1** includes a local Woolworths receipt-based price book alongside the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -25,7 +25,7 @@ Mezello is an iPhone-first meal planning and grocery companion. Version **0.6.1*
 3. Choose Add to Home Screen.
 4. Open Mezello from the new Home Screen icon.
 
-Open the app once while online. The app shell is then cached for subsequent offline use. Recipe photography loads remotely and may need a connection until cached. New recipe cards with no individually matched image show a branded photo-coming-soon placeholder rather than an unrelated meal.
+Open the app once while online. The app shell is then cached for subsequent offline use. Recipe photography loads remotely and may need a connection until cached. All 176 recipes have individually assigned dish photography.
 
 ## GitHub Pages deployment
 
@@ -35,8 +35,8 @@ The repository includes a Pages workflow. In GitHub, open Settings → Pages and
 
 - Meal plans, pantry data and preferences are stored in this browser using localStorage.
 - No sign-in, cloud sync or Supabase connection is configured yet.
-- Supermarket selection is a preference only. There is no live product feed, price comparison or trolley integration in this release.
-- Shopping quantities are calculated from recipe data and household size. No live basket price is claimed.
+- Supermarket selection controls which locally recorded price book is used. Woolworths prices are entered from receipts, eReceipts or order confirmations; there is no live product feed, automated website retrieval or trolley integration.
+- Shopping quantities are calculated from recipe data and household size. Basket estimates use saved Woolworths receipt prices where available, guide estimates for gaps, and clear unpriced labels for unknown items. They are not live shelf prices or guaranteed checkout totals.
 - Initial household values are sample defaults and can be changed in Settings.
 
 Export a JSON backup from Settings → Your data before clearing browser data or changing devices.
@@ -73,7 +73,7 @@ Mezello's core planning flow is intended to work in this order:
 5. Produce one aisle-organised shopping list with shared ingredients combined and pantry quantities deducted.
 6. Allow meal swaps and regenerate the list and estimate.
 
-Budget fit must be based on store-specific, dated price data. Items without a verified price must be clearly marked as unpriced; the app must not invent a total or silently treat an unknown item as free. A store price catalogue and broader recipe library are prerequisites for a trustworthy budget optimiser.
+Budget fit must be based on store-specific, dated price data. Mezello uses user-entered Woolworths receipt prices where available. Missing receipt prices remain clearly labelled as guide estimates or unpriced; they are never presented as current Woolworths prices or counted as free. A basket is only confirmed against Woolworths when every required line has a recent compatible receipt price.
 
 ## Version 0.0.5 brand asset
 
@@ -81,7 +81,7 @@ The top navigation now uses the original approved horizontal Mezello logo lock-u
 
 ## Version 0.0.6 — budget-led plan builder
 
-Set a weekly AUD target, choose a supermarket and select 3, 5 or 7 dinners. Mezello generates a dinner plan and updates the combined shopping list, including pantry deductions. Existing breakfasts and lunches remain untouched. The chosen budget and supermarket are saved. The budget is currently a target only; live price matching and budget-fit optimisation are not yet active.
+Set a weekly AUD target, choose a supermarket and select 3, 5 or 7 dinners. Mezello generates a dinner plan and updates the combined shopping list, including pantry deductions. Existing breakfasts and lunches remain untouched. The chosen budget and supermarket are saved. This early builder version used the budget as a target only; the 0.7.x releases add a local, receipt-based Woolworths price book.
 
 ## Version 0.0.7 — plan-to-shop connection
 
@@ -101,7 +101,7 @@ Dietary tags describe the ingredients listed in the recipe. They are not a medic
 
 Choose how many breakfasts, lunches and dinners to plan independently. Mezello spreads those meals through the week, honours dietary preferences and excluded ingredients, avoids repeats within a meal type, supports locks and swaps for every meal slot, and can copy the current plan to the following week. The combined shopping list includes every planned meal type and continues to scale quantities to the household and deduct pantry stock.
 
-Weekly budget amounts remain user-set targets. Store price matching and verified budget optimisation are not available in this release.
+At this historical stage, weekly budget amounts remained user-set targets. Version 0.7.1 adds local Woolworths receipt-price matching; live online retailer feeds remain unavailable.
 
 
 ### 0.2.0 compatibility note
@@ -117,7 +117,7 @@ The retailer-connected optimiser was replaced in version 0.5.0 with a local-only
 ## Version 0.5.0 — Offline grocery price book
 Mezello includes indicative grocery guide prices, editable on-device prices, local basket estimates and local meal swaps. Prices are estimates rather than live supermarket shelf prices. The price book is included in JSON backups. No API, account or paid service is used.
 
-Use **Find lower-cost meals** in the Plan screen after connecting price data. Mezello searches candidate recipe ingredients at the selected retailer, then tests swaps against the whole weekly basket. It keeps locked meals, dietary filters, ingredient exclusions, household scaling and pantry deductions. It prefers fewer unpriced items, then a lower whole-pack subtotal. A basket is called within or over budget only when every required line has a confident product and pack-size match.
+Use **Find lower-cost meals** in the Plan screen after entering Woolworths receipt prices. Mezello tests candidate meal swaps against the whole weekly basket using locally saved receipt prices, clearly labelled guide estimates and unpriced lines. It keeps locked meals, dietary filters, ingredient exclusions, household scaling and pantry deductions. A basket is only confirmed within or over budget when every required line has a recent, compatible Woolworths receipt price; the app does not search the Woolworths website.
 
 The optimiser uses a limited candidate pool and a two-pass greedy search; it does not guarantee the mathematically cheapest possible week. Partial subtotals are not budget guarantees.
 
@@ -133,3 +133,19 @@ The optimiser uses a limited candidate pool and a two-pass greedy search; it doe
 - Added a recipe-specific photograph for every new lunch and dinner recipe.
 - Removed the remaining photo-coming-soon placeholders from the full 176-recipe catalogue.
 - Preserved all recipe IDs, ingredients, methods, dietary tags and meal planner integration.
+
+
+## Version 0.7.0 — Woolworths receipt-based budget pricing
+
+- Added a local Woolworths receipt price book. Users can paste product, ingredient, pack size, unit and price-paid details from their own Woolworths receipts, eReceipts or order confirmations.
+- Converts pack prices into compatible recipe ingredient costs per kg, litre or count unit.
+- Uses the newest matching receipt price for each exact ingredient and unit dimension; older entries remain available for review and removal.
+- Shows Woolworths receipt totals, guide-estimate totals and unpriced lines separately.
+- Includes receipt prices in JSON backup and restore. No API, account, subscription or automated Woolworths website retrieval is used.
+
+## Version 0.7.1 — More realistic Woolworths basket costs
+
+- Fixed-size products now round up to the number of packs required to fulfil the combined shopping-list quantity, rather than pricing only the fraction used in recipes.
+- Added a weighed-item mode for loose produce or other variable-weight goods; these use the per-kg or per-litre rate proportionally.
+- Flags receipt prices older than 60 days. Stale prices remain visible as a reference but cannot make the Woolworths budget result appear verified.
+- Makes pack-versus-weighed pricing explicit in receipt entry and shopping-list line details.
