@@ -144,17 +144,22 @@ function importColesPriceBook(value){importRetailerPriceBook(value,'Coles');}
 function readImportedColesCatalogues(){try{const value=JSON.parse(localStorage.getItem(COLES_CATALOGUE_IMPORTS)||'[]');return Array.isArray(value)?value:[];}catch(error){return [];}}
 function importColesCatalogue(catalogue){
  if(!catalogue||!catalogue.id||!Array.isArray(catalogue.products))return {saved:0,errors:['Catalogue data is missing or invalid.']};
- const imported=readImportedColesCatalogues();
- const ix=ingredientIndex(),rows=[],errors=[];
+ const imported=readImportedColesCatalogues(),existing=readReceipts(),existingIds=new Set(existing.map(x=>x.id)),rows=[],newMarkers=[],errors=[];
  catalogue.products.forEach((product,index)=>{
-  const ingredientKey=norm(product.ingredientName),ingredientName=ix.map.get(ingredientKey),qty=Number(product.packQty),price=Number(product.packPrice),meta=unitMeta(product.packUnit);
+  const recordId='coles-catalogue-'+catalogue.id+'-'+index;
+  if(existingIds.has(recordId)){if(!imported.includes(recordId))newMarkers.push(recordId);return;}
+  if(imported.includes(recordId))return;
+  const ix=ingredientIndex(),ingredientKey=norm(product.ingredientName),ingredientName=ix.map.get(ingredientKey),qty=Number(product.packQty),price=Number(product.packPrice),meta=unitMeta(product.packUnit);
   if(!ingredientName||!meta||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<=0){errors.push('Skipped invalid catalogue line '+(index+1));return;}
-  const supported=(ix.units.get(ingredientKey)||[]).some(x=>x.group===meta.group&&x.unit===meta.unit);if(!supported){errors.push('Skipped unmatched ingredient '+product.ingredientName);return;}
+  const supported=(ix.units.get(ingredientKey)||[]).some(x=>x.group===meta.group&&x.unit===meta.unit);
+  if(!supported){errors.push('Skipped unmatched ingredient '+product.ingredientName);return;}
   const now=new Date().toISOString(),amount=qty*meta.factor;
-  rows.push({id:'coles-catalogue-'+catalogue.id+'-'+index,ingredientName,ingredientKey,productName:product.productName,packQty:qty,packUnit:product.packUnit,packPrice:price,baseGroup:meta.group,baseUnit:meta.unit,rate:price/amount,rateUnit:meta.group==='mass'?'kg':meta.group==='volume'?'L':meta.unit,sellingMode:product.sellingMode==='weight'?'weight':'pack',purchaseDate:catalogue.startDate,createdAt:now,retailer:'Coles',sourceType:'catalogue',sourceLabel:'Coles NSW Metro catalogue',catalogueId:catalogue.id,catalogueTitle:catalogue.title,catalogueUrl:catalogue.sourceUrl,cataloguePage:product.page||null,catalogueRef:catalogue.sourceRef,region:catalogue.region,storeLabel:catalogue.storeLabel,storeScopeNote:catalogue.storeScopeNote,effectiveFrom:catalogue.startDate,promoEndDate:product.promoEndDate||null,offerType:product.offerType||'catalogue',offerNote:product.note||''});
+  rows.push({id:recordId,ingredientName,ingredientKey,productName:product.productName,packQty:qty,packUnit:product.packUnit,packPrice:price,baseGroup:meta.group,baseUnit:meta.unit,rate:price/amount,rateUnit:meta.group==='mass'?'kg':meta.group==='volume'?'L':meta.unit,sellingMode:product.sellingMode==='weight'?'weight':'pack',purchaseDate:catalogue.startDate,createdAt:now,retailer:'Coles',sourceType:'catalogue',sourceLabel:'Coles NSW Metro catalogue',catalogueId:catalogue.id,catalogueTitle:catalogue.title,catalogueUrl:catalogue.sourceUrl,cataloguePage:product.page||null,catalogueRef:catalogue.sourceRef,region:catalogue.region,storeLabel:catalogue.storeLabel,storeScopeNote:catalogue.storeScopeNote,effectiveFrom:catalogue.startDate,promoEndDate:product.promoEndDate||null,offerType:product.offerType||'catalogue',offerNote:product.note||''});
+  newMarkers.push(recordId);
  });
- const existing=readReceipts().filter(x=>!rows.some(row=>row.id===x.id));writeReceipts(existing.concat(rows).slice(-1000));
- imported.push(catalogue.id);try{localStorage.setItem(COLES_CATALOGUE_IMPORTS,JSON.stringify(imported.slice(-100)));}catch(error){}
+ if(rows.length)writeReceipts(existing.concat(rows).slice(-1000));
+ const markers=[...new Set(imported.concat(newMarkers))].slice(-1000);
+ try{localStorage.setItem(COLES_CATALOGUE_IMPORTS,JSON.stringify(markers));}catch(error){}
  return {saved:rows.length,errors};
 }
 function colesCatalogueStatus(){
