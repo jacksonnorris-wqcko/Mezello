@@ -193,3 +193,13 @@
 - Budget status only verifies against the selected store when every shopping item has a recent saved price. Guide estimates and unpriced items remain separate.
 - Added separate Coles price book backup and restore support.
 - No paid API, retailer sign-in, automated retailer website requests or scraping is used.
+
+
+## 0.7.4 — Coles NSW Metro catalogue import
+
+- Added a bundled NSW Metro Coles catalogue snapshot for 2–8 December 2026, with seven ingredient-matched products.
+- Automatically imports the catalogue into the local Coles price book once per catalogue ID.
+- Added catalogue source, region, page and offer-date metadata to saved price records and the Shop breakdown.
+- Prevented future-dated catalogue prices from affecting the current basket before their start date.
+- Expired catalogue promotions are marked stale and cannot make a basket appear verified within budget.
+- Added the catalogue to offline app-shell caching and updated the visible app version to 0.7.4.
