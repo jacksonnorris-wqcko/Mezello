@@ -144,7 +144,7 @@ function importColesPriceBook(value){importRetailerPriceBook(value,'Coles');}
 function readImportedColesCatalogues(){try{const value=JSON.parse(localStorage.getItem(COLES_CATALOGUE_IMPORTS)||'[]');return Array.isArray(value)?value:[];}catch(error){return [];}}
 function importColesCatalogue(catalogue){
  if(!catalogue||!catalogue.id||!Array.isArray(catalogue.products))return {saved:0,errors:['Catalogue data is missing or invalid.']};
- const imported=readImportedColesCatalogues();if(imported.includes(catalogue.id))return {saved:0,alreadyImported:true,errors:[]};
+ const imported=readImportedColesCatalogues();
  const ix=ingredientIndex(),rows=[],errors=[];
  catalogue.products.forEach((product,index)=>{
   const ingredientKey=norm(product.ingredientName),ingredientName=ix.map.get(ingredientKey),qty=Number(product.packQty),price=Number(product.packPrice),meta=unitMeta(product.packUnit);
