@@ -125,7 +125,7 @@ function importRetailerPriceBook(value,retailer){
  const clean=value.filter(x=>{
   if(!x||typeof x!=='object'||!x.ingredientKey||!x.productName||!Number.isFinite(Number(x.packQty))||Number(x.packQty)<=0||!Number.isFinite(Number(x.rate))||Number(x.rate)<=0)return false;
   const meta=unitMeta(x.packUnit);return !!meta&&meta.group===x.baseGroup&&meta.unit===x.baseUnit;
- }).map(x=>({...x,retailer,purchaseDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.purchaseDate||''))?x.purchaseDate:new Date().toISOString().slice(0,10),createdAt:x.createdAt||new Date().toISOString()})).slice(-1000);
+ }).map(x=>({...x,retailer,purchaseDate:/^\d{4}-\d{2}-\d{2}$/.test(String(x.purchaseDate||''))?x.purchaseDate:new Date().toISOString().slice(0,10),createdAt:x.createdAt||new Date().toISOString()})).slice(-1000);
  const preserved=readReceipts().filter(x=>(x.retailer||'Woolworths')!==retailer);
  writeReceipts(preserved.concat(clean).slice(-1000));
 }
