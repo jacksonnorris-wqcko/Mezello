@@ -230,3 +230,25 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
  .week-meal-actions{display:flex;align-items:center}
  .week-meal-actions button{padding:0 10px}
 }
+
+
+/* Photo-led one-tap recipe replacement picker */
+.swap-current-meal{display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:8px;border:1px solid var(--line);border-radius:13px;background:#f1eddf}
+.swap-current-meal img{width:52px;height:52px;flex:0 0 52px;object-fit:cover;border-radius:9px}
+.swap-current-meal span{display:grid;gap:3px;min-width:0}
+.swap-current-meal small{font-size:8px;letter-spacing:1px;font-weight:800;color:var(--terracotta)}
+.swap-current-meal strong{font-family:var(--serif);font-size:14px;line-height:1.2;color:var(--deep)}
+.swap-search-field input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fffdf7;padding:10px 12px;color:var(--ink);font-size:16px}
+.swap-picker-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 8px}
+.swap-picker-heading strong{font-size:12px;color:var(--deep)}
+.swap-picker-heading small{font-size:9px;color:var(--muted)}
+.swap-choice-list{display:grid;gap:7px;max-height:48svh;overflow:auto;padding:1px 2px 8px;overscroll-behavior:contain}
+.swap-choice{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:7px;border:1px solid var(--line);border-radius:12px;background:#fffdf7;color:var(--ink);text-align:left}
+.swap-choice:active{background:#f0ecdf}
+.swap-choice-photo{width:58px;height:58px;object-fit:cover;border-radius:9px;background:var(--stone)}
+.swap-choice-copy{display:grid;gap:4px;min-width:0}
+.swap-choice-copy strong{font-family:var(--serif);font-size:13px;line-height:1.2;color:var(--deep)}
+.swap-choice-copy small{font-size:9px;color:var(--muted)}
+.swap-choice-arrow{font-size:22px;color:var(--sage);padding:0 5px}
+.swap-empty-state{padding:22px 12px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:360px){.week-meal-actions{grid-template-columns:1fr 1fr}.week-meal-actions button:last-child{grid-column:1/-1}}
