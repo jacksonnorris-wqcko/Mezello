@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.7.3** includes separate Coles and Woolworths local price books alongside the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.7.4** includes separate Coles and Woolworths local price books alongside the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -168,3 +168,14 @@ The optimiser uses a limited candidate pool and a two-pass greedy search; it doe
 - The Shop budget panel shows Coles-matched lines, guide estimates and unpriced items separately. It only confirms the basket against Coles when all shopping lines have a recent saved Coles price.
 - Coles and Woolworths price books are both stored locally and included separately in JSON backup/restore.
 - No API, retailer login, paid service, automated crawling, scraping or website requests are used. Prices must be checked/entered by the user; Coles online prices can be store-specific and are not guaranteed checkout prices.
+
+
+## Version 0.7.4 — Coles NSW Metro catalogue import
+
+- Bundles a curated set of Coles NSW Metro catalogue prices dated 2–8 December 2026 and imports them into the local Coles price book on first launch.
+- The initial mapped products include chicken breast, free-range eggs, feta, balsamic vinegar, white potatoes, peanut butter and jasmine rice.
+- Fixed packs use whole-pack rounding; chicken breast is priced by weight.
+- Prices include the catalogue start date, promotion end date where applicable, source document, page and region.
+- Future-dated offers are not applied before their start date. Expired specials are flagged and cannot verify a basket as within budget.
+- The catalogue is NSW Metro, not a store-specific Shellharbour shelf-price feed. Product availability, selected-store restrictions and checkout prices must still be checked locally.
+- No Coles account, credentials, API or automated retailer-site scraping is used. Future catalogue snapshots can be added as new bundled data files and will import once per catalogue ID.
