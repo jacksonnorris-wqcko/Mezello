@@ -197,7 +197,7 @@
 
 ## 0.7.4 — Coles NSW Metro catalogue import
 
-- Added a bundled NSW Metro Coles catalogue snapshot for 2–8 December 2026, with seven ingredient-matched products.
+- Added a bundled NSW Metro Coles catalogue snapshot for 2–8 December 2026, with eight ingredient-matched products.
 - Automatically imports the catalogue into the local Coles price book once per catalogue ID.
 - Added catalogue source, region, page and offer-date metadata to saved price records and the Shop breakdown.
 - Prevented future-dated catalogue prices from affecting the current basket before their start date.
