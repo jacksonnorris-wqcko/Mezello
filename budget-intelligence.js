@@ -87,7 +87,7 @@ function parseReceiptRows(text,purchaseDate){
   if(!productName){errors.push('Line '+number+': product name is missing.');return;}
   if(!ingredientName){errors.push('Line '+number+': “'+ingredientText+'” is not an ingredient name in Mezello.');return;}
   if(!Number.isFinite(qty)||qty<=0){errors.push('Line '+number+': pack quantity must be greater than zero.');return;}
-  if(!meta||!allowedUnits.includes(unitText)){errors.push('Line '+number+': unsupported unit “'+unitText+'”. Use g, kg, ml, L, each, can, slice, etc.');return;}
+  if(!meta){errors.push('Line '+number+': unsupported unit “'+unitText+'”. Use g, kg, ml, L, each, can, slice, etc.');return;}
   const supported=(ix.units.get(ingredientKey)||[]).some(x=>x.group===meta.group&&x.unit===meta.unit);
   if(!supported){errors.push('Line '+number+': '+unitText+' does not match the recipe units for '+ingredientName+'.');return;}
   if(!Number.isFinite(price)||price<=0||price>10000){errors.push('Line '+number+': pack price must be greater than $0 and less than $10,000.');return;}
