@@ -52,7 +52,7 @@ function loadState(){
  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return freshState();return normalizeState(JSON.parse(raw));}
  catch(error){storageState='error';loadWarning='Mezello could not read its saved data. Restore a recent backup from Settings before making changes.';return freshState();}
 }
-let state=loadState(),view='home',activeDate=state.weekStart,recipeFilter='All',recipeMealFilter='All',recipeDietFilter='Any',searchQuery='',toastTimer=null,returnFocus=null;
+let state=loadState(),view='home',activeDate=state.weekStart,planDisplayMode='week',recipeFilter='All',recipeMealFilter='All',recipeDietFilter='Any',searchQuery='',toastTimer=null,returnFocus=null;
 function save(){
  state.version=VERSION;
  if(loadWarning){storageState='error';showToast('Saved data needs attention. Restore a backup before changing it.');updateConnectionStatus();return;}
@@ -110,17 +110,37 @@ function renderHome(){
  (meals.length?meals.slice(0,3).map(mealRow).join(''):'<div class="empty-state"><strong>Your week is a blank canvas.</strong>Add a recipe to start building your meal plan.</div>')+
  '<div class="section-head"><div><p class="eyebrow">MAKE THE NEXT STEP EASY</p><h2>Kitchen shortcuts</h2></div></div><div class="quick-grid"><button class="quick-tile" data-view="recipes"><span class="tile-icon">'+icon('book')+'</span><strong>Find something good</strong><small>Browse simple, family-friendly recipes</small></button><button class="quick-tile" data-view="shop"><span class="tile-icon">'+icon('cart')+'</span><strong>Build your shop</strong><small>One combined list from your plan</small></button></div><p class="settings-footnote" style="text-align:center;margin:24px 8px 0">MEZELLO · PLAN • COOK • SHOP · VERSION '+VERSION+'</p>';
 }
+function renderWeekMealSlot(date,type){
+ const key=date+'|'+type,recipe=recipeById(state.plan[key]),locked=state.mealLocks.includes(key);
+ if(!recipe)return '<div class="week-meal-empty"><span class="week-meal-type">'+type+'</span><span class="week-meal-empty-label">Not planned</span><button class="quiet-btn btn-small" data-action="add-meal" data-date="'+date+'" data-type="'+type+'">+ Add</button></div>';
+ return '<article class="week-meal-card '+(locked?'is-locked':'')+'"><button class="week-meal-main" data-recipe="'+recipe.id+'" aria-label="View '+esc(recipe.name)+'"><span class="week-meal-photo">'+image(recipe.image,recipe.name)+'</span><span class="week-meal-copy"><span class="week-meal-type">'+type+(locked?' · LOCKED':'')+'</span><strong>'+esc(recipe.name)+'</strong><small>'+recipe.time+' min · '+esc(recipe.level)+'</small></span></button><div class="week-meal-actions"><button class="secondary-btn btn-small" data-action="swap-meal" data-date="'+date+'" data-type="'+type+'" '+(locked?'disabled title="Unlock this meal to change it"':'')+'>Change</button><button class="quiet-btn btn-small '+(locked?'locked-meal':'')+'" data-action="toggle-lock" data-date="'+date+'" data-type="'+type+'">'+(locked?'Unlock':'Lock')+'</button><button class="quiet-btn btn-small week-remove-btn" data-action="remove-meal" data-date="'+date+'" data-type="'+type+'" '+(locked?'disabled title="Unlock this meal to remove it"':'')+'>Remove</button></div></article>';
+}
+function renderWeekOverview(dates,counts){
+ const meals=getMeals(),total=meals.length;
+ return '<section class="week-overview-summary"><div><p class="eyebrow">YOUR WEEK AT A GLANCE</p><h2>'+total+' meals planned</h2><p>'+counts.Breakfast+' breakfasts · '+counts.Lunch+' lunches · '+counts.Dinner+' dinners</p></div><div class="week-summary-actions"><button class="secondary-btn btn-small" data-view="shop">Shopping list</button></div></section>'+
+ '<div class="week-overview-list">'+dates.map(date=>{
+  const dayMeals=plannedOn(date).filter(slot=>slot.recipe).length;
+  return '<section class="week-overview-day"><div class="week-overview-day-heading"><div><span>'+weekday(date,false)+'</span><strong>'+parseDate(date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+'</strong></div><small>'+dayMeals+' / 3 meals</small></div><div class="week-overview-meals">'+['Breakfast','Lunch','Dinner'].map(type=>renderWeekMealSlot(date,type)).join('')+'</div></section>';
+ }).join('')+'</div>'+
+ '<div class="week-overview-footer"><span>Changes recalculate your shopping list automatically.</span><button class="primary-btn btn-full" data-view="shop">Review weekly shopping list '+icon('cart')+'</button></div>';
+}
+function renderDayPlanView(dates,activeDate,meals){
+ return '<div class="week-strip">'+dates.map(d=>'<button class="day-chip '+(d===activeDate?'selected ':'')+(Object.keys(state.plan).some(k=>k.indexOf(d+'|')===0)?'has-meal':'')+'" data-action="select-day" data-date="'+d+'"><small>'+weekday(d,true)+'</small><strong>'+parseDate(d).getDate()+'</strong></button>').join('')+'</div>'+
+ '<div class="day-heading"><div><p class="eyebrow">'+weekday(activeDate,false).toUpperCase()+'</p><h2>'+longDate(activeDate)+'</h2></div><button class="text-link" data-action="add-meal" data-date="'+activeDate+'">+ Add meal</button></div>'+
+ '<div class="slot-list">'+meals.map(m=>m.recipe?'<div class="slot-card">'+image(m.recipe.image,m.recipe.name)+'<span><h3>'+esc(m.recipe.name)+'</h3><small>'+m.type+' · '+m.recipe.time+' min · '+m.recipe.level+'</small></span><div class="slot-actions"><button class="quiet-btn btn-small" data-action="swap-meal" data-date="'+activeDate+'" data-type="'+m.type+'" '+(m.locked?'disabled':'')+'>Change</button><button class="quiet-btn btn-small '+(m.locked?'locked-meal':'')+'" data-action="toggle-lock" data-date="'+activeDate+'" data-type="'+m.type+'">'+(m.locked?'Unlock':'Lock')+'</button><button class="icon-button" data-action="remove-meal" data-date="'+activeDate+'" data-type="'+m.type+'" aria-label="Remove '+m.type+'" '+(m.locked?'disabled':'')+'>'+icon('trash')+'</button></div></div>':'<button class="slot-add" data-action="add-meal" data-date="'+activeDate+'" data-type="'+m.type+'"><span>＋</span> Add '+m.type.toLowerCase()+'</button>').join('')+'</div>'+
+ '<div class="notice"><span>✦</span><span>Change any meal here without rebuilding the rest of your week. Your shopping list and budget estimate update when you save.</span></div>';
+}
 function renderPlan(){
- const dates=weekDates(state.weekStart);if(!dates.includes(activeDate))activeDate=dates[0];const meals=plannedOn(activeDate),weekMeals=getMeals();
+ const dates=weekDates(state.weekStart);if(!dates.includes(activeDate))activeDate=dates[0];
+ const weekMeals=getMeals(),meals=plannedOn(activeDate);
  const counts={Breakfast:weekMeals.filter(m=>m.type==='Breakfast').length,Lunch:weekMeals.filter(m=>m.type==='Lunch').length,Dinner:weekMeals.filter(m=>m.type==='Dinner').length};
- return '<div class="page-title-row"><div><p class="eyebrow">MAKE ROOM FOR GOOD FOOD</p><h1>Meal planner</h1><p class="subtle">Breakfast, lunch and dinner, organised around your household.</p></div><button class="icon-button" data-action="add-meal" aria-label="Add meal">'+icon('plus')+'</button></div>'+
+ const modeButtons='<div class="plan-view-toggle"><button class="'+(planDisplayMode==='week'?'active':'')+'" data-action="set-plan-mode" data-mode="week">Week overview</button><button class="'+(planDisplayMode==='day'?'active':'')+'" data-action="set-plan-mode" data-mode="day">Day view</button></div>';
+ const header='<div class="page-title-row"><div><p class="eyebrow">MAKE ROOM FOR GOOD FOOD</p><h1>Meal planner</h1><p class="subtle">Review the whole week, then change only the meals you want.</p></div><button class="icon-button" data-action="add-meal" data-date="'+activeDate+'" aria-label="Add meal">'+icon('plus')+'</button></div>'+
  '<div class="week-controls"><button class="circle-btn" data-action="shift-week" data-direction="-1">‹</button><strong>'+weekLabel(state.weekStart)+'</strong><button class="circle-btn" data-action="shift-week" data-direction="1">›</button></div>'+
- '<section class="budget-plan-card compact"><div><p class="eyebrow">WEEKLY PLAN BUILDER</p><h2>'+(state.budgetEnabled&&state.budget?'$'+Number(state.budget).toFixed(0)+' budget target':'Build your week')+'</h2><p>'+(state.budgetEnabled&&state.supermarket?esc(state.supermarket)+' · '+counts.Breakfast+' breakfasts · '+counts.Lunch+' lunches · '+counts.Dinner+' dinners':'Choose meals for all three parts of the day.')+'</p></div><button class="secondary-btn" data-action="configure-budget-plan">Build / edit week</button><small>Budget estimates use the local price book and can be improved with your own prices.</small></section>'+
- '<div class="week-controls phase2-week-actions"><span class="subtle">'+weekMeals.length+' meals planned · '+state.mealLocks.filter(key=>dates.includes(key.split('|')[0])).length+' locked</span><div class="inline-actions"><button class="quiet-btn btn-small" data-action="repeat-week">Copy to next week</button><button class="secondary-btn btn-small" data-action="optimise-budget">Find lower-cost meals</button></div></div>'+
- '<div class="week-strip">'+dates.map(d=>'<button class="day-chip '+(d===activeDate?'selected ':'')+(Object.keys(state.plan).some(k=>k.indexOf(d+'|')===0)?'has-meal':'')+'" data-action="select-day" data-date="'+d+'"><small>'+weekday(d,true)+'</small><strong>'+parseDate(d).getDate()+'</strong></button>').join('')+'</div>'+
- '<div class="day-heading"><div><p class="eyebrow">'+weekday(activeDate,false).toUpperCase()+'</p><h2>'+longDate(activeDate)+'</h2></div><button class="text-link" data-action="add-meal">+ Add meal</button></div>'+
- '<div class="slot-list">'+meals.map(m=>m.recipe?'<div class="slot-card">'+image(m.recipe.image,m.recipe.name)+'<span><h3>'+esc(m.recipe.name)+'</h3><small>'+m.type+' · '+m.recipe.time+' min · '+m.recipe.level+'</small></span><div class="slot-actions"><button class="quiet-btn btn-small" data-action="swap-meal" data-date="'+activeDate+'" data-type="'+m.type+'">Swap</button><button class="quiet-btn btn-small '+(m.locked?'locked-meal':'')+'" data-action="toggle-lock" data-date="'+activeDate+'" data-type="'+m.type+'">'+(m.locked?'Locked':'Lock')+'</button><button class="icon-button" data-action="remove-meal" data-date="'+activeDate+'" data-type="'+m.type+'" aria-label="Remove '+m.type+'">'+icon('trash')+'</button></div></div>':'<button class="slot-add" data-action="add-meal" data-type="'+m.type+'"><span>＋</span> Add '+m.type.toLowerCase()+'</button>').join('')+'</div>'+
- '<div class="notice"><span>✦</span><span>Every planned breakfast, lunch and dinner feeds the Shop tab. Swapping, locking, removing or copying meals recalculates the combined ingredient list.</span></div>'+
+ '<section class="budget-plan-card compact"><div><p class="eyebrow">WEEKLY PLAN BUILDER</p><h2>'+(state.budgetEnabled&&state.budget?'$'+Number(state.budget).toFixed(0)+' budget target':'Build your week')+'</h2><p>'+(state.budgetEnabled&&state.supermarket?esc(state.supermarket)+' · '+counts.Breakfast+' breakfasts · '+counts.Lunch+' lunches · '+counts.Dinner+' dinners':'Choose meals for all three parts of the day.')+'</p></div><button class="secondary-btn" data-action="configure-budget-plan">Build / edit week</button><small>Rebuild the full week or make individual changes below.</small></section>'+
+ modeButtons+
+ '<div class="week-controls phase2-week-actions"><span class="subtle">'+weekMeals.length+' meals planned · '+state.mealLocks.filter(key=>dates.includes(key.split('|')[0])).length+' locked</span><div class="inline-actions"><button class="quiet-btn btn-small" data-action="repeat-week">Copy to next week</button><button class="secondary-btn btn-small" data-action="optimise-budget">Find lower-cost meals</button></div></div>';
+ return header+(planDisplayMode==='week'?renderWeekOverview(dates,counts):renderDayPlanView(dates,activeDate,meals))+
  '<div class="plan-shop-cta"><div><strong>'+shoppingItems().length+' shopping items ready</strong><small>'+counts.Breakfast+' breakfasts · '+counts.Lunch+' lunches · '+counts.Dinner+' dinners · pantry quantities deducted</small></div><button class="primary-btn" data-view="shop">View updated list '+icon('cart')+'</button></div>';
 }
 function filteredRecipes(){
@@ -340,6 +360,7 @@ function submitBudgetPlan(form){
  const refreshedItems=shoppingItems();
  save();
  activeDate=assignments.length?assignments[0].date:dates[0];
+ planDisplayMode='week';
  view='plan';
  closeModal();
  render();
@@ -487,7 +508,8 @@ function handleClick(e){
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
  if(a==='close-modal')closeModal();
  else if(a==='backdrop-close'&&e.target===b)closeModal();
- else if(a==='select-day'){activeDate=b.dataset.date;setView('plan');}
+ else if(a==='select-day'){activeDate=b.dataset.date;planDisplayMode='day';setView('plan');}
+ else if(a==='set-plan-mode'){planDisplayMode=b.dataset.mode==='day'?'day':'week';render();}
  else if(a==='shift-week'){state.weekStart=addDays(state.weekStart,Number(b.dataset.direction)*7);activeDate=state.weekStart;save();render();}
  else if(a==='add-meal')openMealModal(b.dataset.date||activeDate,b.dataset.type||'Dinner');
  else if(a==='swap-meal')openSwapMealModal(b.dataset.date,b.dataset.type||'Dinner');
