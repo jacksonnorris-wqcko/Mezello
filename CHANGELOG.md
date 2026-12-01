@@ -182,3 +182,14 @@
 - Added a searchable photo-led replacement picker. Selecting a replacement changes just that meal, preserves the rest of the week and refreshes the shopping list.
 - Retained the Day view for focused editing and added a Week overview / Day view toggle.
 - Updated the offline cache namespace.
+
+
+## 0.7.3 — Coles store price book
+
+- Added a dedicated Coles price book alongside the existing Woolworths price book.
+- Switching the Shop retailer now switches the applied price data; Coles entries never leak into Woolworths totals and vice versa.
+- Added bulk Coles price entry from product details the user checks or from receipts, using exact Mezello ingredient mapping.
+- Fixed-size packs round up to whole packs; weighed items are costed proportionally per kg or litre.
+- Budget status only verifies against the selected store when every shopping item has a recent saved price. Guide estimates and unpriced items remain separate.
+- Added separate Coles price book backup and restore support.
+- No paid API, retailer sign-in, automated retailer website requests or scraping is used.
