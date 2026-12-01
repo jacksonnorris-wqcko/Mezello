@@ -4,6 +4,7 @@ try{localStorage.removeItem('mezello-apish-key-v1');localStorage.removeItem('mez
 const D={
 'chicken breast':['kg',13.5,['chicken','breast']],'beef mince':['kg',15.5,['beef','mince']],'pork mince':['kg',14.5,['pork','mince']],'salmon':['kg',29,['salmon']],'fish':['kg',22,['fish']],'eggs':['each',.65,['egg']],'milk':['L',2.2,['milk']],'cheese':['kg',13,['cheese','cheddar','mozzarella']],'parmesan':['kg',24,['parmesan']],'butter':['kg',12,['butter']],'yoghurt':['kg',6.5,['yoghurt','yogurt']],'cream':['L',7,['cream']],'pasta':['kg',3.2,['pasta','spaghetti','penne']],'rice':['kg',3.5,['rice']],'bread':['each',3.5,['bread','loaf']],'flour':['kg',2.2,['flour']],'oats':['kg',3.8,['oats']],'potato':['kg',3.5,['potato']],'carrot':['kg',2.5,['carrot']],'onion':['kg',3.5,['onion']],'tomato':['kg',6,['tomato']],'capsicum':['kg',9,['capsicum']],'broccoli':['kg',5,['broccoli']],'spinach':['kg',15,['spinach']],'lettuce':['each',3.5,['lettuce']],'mushroom':['kg',12,['mushroom']],'zucchini':['kg',6,['zucchini']],'cucumber':['each',2,['cucumber']],'avocado':['each',2.5,['avocado']],'banana':['kg',4,['banana']],'apple':['kg',5,['apple']],'lemon':['each',.9,['lemon']],'garlic':['each',.6,['garlic']],'ginger':['kg',18,['ginger']],'olive oil':['L',12,['olive oil']],'coconut milk':['L',4.5,['coconut milk']],'beans':['kg',5,['beans','bean']],'chickpeas':['kg',5,['chickpea']],'lentils':['kg',5,['lentil']],'sugar':['kg',2.5,['sugar']],'honey':['kg',10,['honey']],'soy sauce':['L',5,['soy sauce']],'stock':['L',2.5,['stock','broth']],'herbs':['each',2.5,['parsley','basil','coriander','herb']],'spices':['each',2,['paprika','cumin','curry','oregano','chilli']],'tortillas':['each',.45,['tortilla','wrap']],'bacon':['kg',18,['bacon']],'sausages':['kg',12,['sausage']],'prawns':['kg',24,['prawn']],'peas':['kg',4.5,['peas']],'corn':['kg',4.5,['corn']],'berries':['kg',18,['berry','strawberry','blueberry']],'orange':['kg',4,['orange']],'mango':['each',2.5,['mango']]
 };
+let activeRetailer='Woolworths';
 const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const read=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){return {};}};
 const readReceipts=()=>{try{const a=JSON.parse(localStorage.getItem(R)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[];}catch(e){return [];}};
@@ -56,11 +57,11 @@ function estimateGuideItem(i){
 function estimateItem(i){
  const qty=Number(i.remaining??i.qty),meta=unitMeta(i.unit);
  if(!Number.isFinite(qty)||qty<0)return {status:'unmatched',name:i.name};
- const record=priceRecordFor(i);
+ const record=activeRetailer==='Woolworths'?priceRecordFor(i):null;
  if(record&&meta){
   const lineTotal=Math.round(qty*meta.factor*Number(record.rate)*100)/100;
   const days=Math.max(0,Math.floor((Date.now()-new Date((record.purchaseDate||record.createdAt).slice(0,10)+'T12:00:00').getTime())/86400000));
-  return {status:'matched',name:i.name,productName:record.productName,productSize:'$ / '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:'woolworths',priceSourceLabel:'Woolworths receipt',purchaseDate:record.purchaseDate,daysOld:days,stale:days>60,packLabel:record.packQty+' '+record.packUnit,packPrice:Number(record.packPrice),recordId:record.id};
+  return {status:'matched',name:i.name,productName:record.productName,productSize:'per '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:'woolworths',priceSourceLabel:'Woolworths receipt',purchaseDate:record.purchaseDate,daysOld:days,stale:days>60,packLabel:record.packQty+' '+record.packUnit,packPrice:Number(record.packPrice),recordId:record.id};
  }
  return estimateGuideItem(i);
 }
@@ -69,7 +70,7 @@ function estimate(items){
  const woolies=lines.filter(x=>x.status==='matched'&&x.priceSource==='woolworths'),guide=lines.filter(x=>x.status==='matched'&&x.priceSource==='guide'),unpriced=lines.filter(x=>x.status!=='matched');
  const sum=a=>Math.round(a.reduce((n,x)=>n+x.lineTotal,0)*100)/100;
  const wooliesTotal=sum(woolies),guideTotal=sum(guide);
- return {retailerName:'Woolworths',total:Math.round((wooliesTotal+guideTotal)*100)/100,wooliesTotal,guideTotal,matchedCount:woolies.length+guide.length,wooliesCount:woolies.length,guideCount:guide.length,unpricedCount:unpriced.length,lineCount:lines.length,complete:!!lines.length&&!unpriced.length,woolworthsComplete:!!lines.length&&woolies.length===lines.length,lines};
+ return {retailerName:activeRetailer,total:Math.round((wooliesTotal+guideTotal)*100)/100,wooliesTotal,guideTotal,matchedCount:woolies.length+guide.length,wooliesCount:woolies.length,guideCount:guide.length,unpricedCount:unpriced.length,lineCount:lines.length,complete:!!lines.length&&!unpriced.length,woolworthsComplete:!!lines.length&&woolies.length===lines.length,lines};
 }
 function listPriceItems(){return Object.entries(D).map(([id,v])=>({id,name:id.replace(/\b\w/g,c=>c.toUpperCase()),unitLabel:v[0]==='kg'?'$/kg':v[0]==='L'?'$/L':'$/each',price:read()[id]??null}));}
 function savePriceBook(values){const x=read();Object.entries(values).forEach(([id,v])=>{if(!D[id])return;if(v==='')delete x[id];else{const n=Number(v);if(Number.isFinite(n)&&n>=0&&n<=10000)x[id]=n;}});localStorage.setItem(K,JSON.stringify(x));}
@@ -111,10 +112,10 @@ function importWoolworthsPriceBook(value){
  const clean=value.filter(x=>{
   if(!x||typeof x!=='object'||!x.ingredientKey||!x.productName||!Number.isFinite(Number(x.packQty))||Number(x.packQty)<=0||!Number.isFinite(Number(x.rate))||Number(x.rate)<=0)return false;
   const meta=unitMeta(x.packUnit);return !!meta&&meta.group===x.baseGroup&&meta.unit===x.baseUnit;
- }).slice(-1000);
+ }).map(x=>({...x,purchaseDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.purchaseDate||''))?x.purchaseDate:new Date().toISOString().slice(0,10),createdAt:x.createdAt||new Date().toISOString()})).slice(-1000);
  writeReceipts(clean);
 }
 function better(a,b){return a&&b&&a.unpricedCount<=b.unpricedCount&&(a.unpricedCount<b.unpricedCount?a.total<=b.total+.005:a.total<b.total-.005);}
 function optimisePlan(plan,slots,candidates,locked,evaluate,passes=2){const next={...plan},lock=new Set(locked||[]),before=evaluate(next);let cur=before;for(let p=0;p<passes;p++){let changed=false;for(const slot of slots){if(!slot||lock.has(slot.key)||!next[slot.key])continue;let best=next[slot.key],score=cur;for(const c of candidates[slot.type]||[]){if(c.id===best||Object.entries(next).some(([k,id])=>k!==slot.key&&k.endsWith('|'+slot.type)&&id===c.id))continue;const test=evaluate({...next,[slot.key]:c.id});if(better(test,score)){best=c.id;score=test;}}if(best!==next[slot.key]){next[slot.key]=best;cur=score;changed=true;}}if(!changed)break;}const changes=slots.filter(x=>x&&plan[x.key]!==next[x.key]).map(x=>({key:x.key,type:x.type,from:plan[x.key],to:next[x.key]}));const after=evaluate(next);return {plan:next,before,after,changes,complete:after.complete};}
-window.MEZELLO_PRICING={estimate,estimateItem,optimisePlan,listPriceItems,savePriceBook,exportPriceBook:()=>read(),importPriceBook:value=>{if(!value||typeof value!=='object'||Array.isArray(value))return;const clean={};Object.entries(value).forEach(([id,v])=>{const n=Number(v);if(D[id]&&Number.isFinite(n)&&n>=0&&n<=10000)clean[id]=n;});localStorage.setItem(K,JSON.stringify(clean));},listReceiptIngredients,listWoolworthsPrices,importWoolworthsReceipt,deleteWoolworthsPrice,exportWoolworthsPriceBook,importWoolworthsPriceBook,hasKey:()=>true,status:()=>({connected:true}),clearPriceCache:()=>{}};
+window.MEZELLO_PRICING={estimate,estimateItem,setRetailer:name=>{activeRetailer=String(name||'Woolworths').toLowerCase().includes('woolworths')?'Woolworths':'Guide estimates';},optimisePlan,listPriceItems,savePriceBook,exportPriceBook:()=>read(),importPriceBook:value=>{if(!value||typeof value!=='object'||Array.isArray(value))return;const clean={};Object.entries(value).forEach(([id,v])=>{const n=Number(v);if(D[id]&&Number.isFinite(n)&&n>=0&&n<=10000)clean[id]=n;});localStorage.setItem(K,JSON.stringify(clean));},listReceiptIngredients,listWoolworthsPrices,importWoolworthsReceipt,deleteWoolworthsPrice,exportWoolworthsPriceBook,importWoolworthsPriceBook,hasKey:()=>true,status:()=>({connected:true}),clearPriceCache:()=>{}};
 })();
