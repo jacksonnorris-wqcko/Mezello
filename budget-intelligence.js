@@ -35,8 +35,8 @@ function ingredientIndex(){
 }
 function priceRecordFor(item){
  const ix=ingredientIndex(),key=norm(item.name),m=unitMeta(item.unit);
- if(!m)return null;
- const matches=readReceipts().filter(x=>x.ingredientKey===key&&x.baseGroup===m.group&&x.baseUnit===m.unit);
+ if(!m||!['Coles','Woolworths'].includes(activeRetailer))return null;
+ const matches=readReceipts().filter(x=>(x.retailer||'Woolworths')===activeRetailer&&x.ingredientKey===key&&x.baseGroup===m.group&&x.baseUnit===m.unit);
  if(!matches.length)return null;
  matches.sort((a,b)=>(String(b.purchaseDate||'').localeCompare(String(a.purchaseDate||'')))||(String(b.createdAt||'').localeCompare(String(a.createdAt||''))));
  return matches[0];
@@ -57,29 +57,29 @@ function estimateGuideItem(i){
 function estimateItem(i){
  const qty=Number(i.remaining??i.qty),meta=unitMeta(i.unit);
  if(!Number.isFinite(qty)||qty<0)return {status:'unmatched',name:i.name};
- const record=activeRetailer==='Woolworths'?priceRecordFor(i):null;
+ const record=['Coles','Woolworths'].includes(activeRetailer)?priceRecordFor(i):null;
  if(record&&meta){
   const days=Math.max(0,Math.floor((Date.now()-new Date((record.purchaseDate||record.createdAt).slice(0,10)+'T12:00:00').getTime())/86400000));
   const stale=days>60,packMeta=unitMeta(record.packUnit),requiredBase=qty*meta.factor,receiptPackBase=Number(record.packQty)*(packMeta?packMeta.factor:1);
   const sellingMode=record.sellingMode==='weight'?'weight':'pack';
   const packsRequired=sellingMode==='weight'?1:Math.max(1,Math.ceil((requiredBase-1e-9)/receiptPackBase));
   const lineTotal=Math.round((sellingMode==='weight'?requiredBase*Number(record.rate):packsRequired*Number(record.packPrice))*100)/100;
-  return {status:'matched',name:i.name,productName:record.productName,productSize:'per '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:'woolworths',priceSourceLabel:'Woolworths receipt',purchaseDate:record.purchaseDate,daysOld:days,stale,packLabel:record.packQty+' '+record.packUnit,sellingMode,packsRequired,packPrice:Number(record.packPrice),recordId:record.id};
+  return {status:'matched',name:i.name,productName:record.productName,productSize:'per '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:activeRetailer.toLowerCase(),priceSourceLabel:activeRetailer+' recorded price',retailer:activeRetailer,purchaseDate:record.purchaseDate,daysOld:days,stale,packLabel:record.packQty+' '+record.packUnit,sellingMode,packsRequired,packPrice:Number(record.packPrice),recordId:record.id};
  }
  return estimateGuideItem(i);
 }
 function estimate(items){
  const lines=(items||[]).map(i=>({...estimateItem(i),requiredName:i.name,required:i.remaining??i.qty,unit:i.unit,category:i.category}));
- const woolies=lines.filter(x=>x.status==='matched'&&x.priceSource==='woolworths'),guide=lines.filter(x=>x.status==='matched'&&x.priceSource==='guide'),unpriced=lines.filter(x=>x.status!=='matched');
+ const storePrices=lines.filter(x=>x.status==='matched'&&x.priceSource===activeRetailer.toLowerCase()),guide=lines.filter(x=>x.status==='matched'&&x.priceSource==='guide'),unpriced=lines.filter(x=>x.status!=='matched');
  const sum=a=>Math.round(a.reduce((n,x)=>n+x.lineTotal,0)*100)/100;
- const wooliesTotal=sum(woolies),guideTotal=sum(guide),staleWoolworthsCount=woolies.filter(x=>x.stale).length;
- return {retailerName:activeRetailer,total:Math.round((wooliesTotal+guideTotal)*100)/100,wooliesTotal,guideTotal,matchedCount:woolies.length+guide.length,wooliesCount:woolies.length,guideCount:guide.length,unpricedCount:unpriced.length,staleWoolworthsCount,lineCount:lines.length,complete:!!lines.length&&!unpriced.length,woolworthsComplete:!!lines.length&&woolies.length===lines.length&&staleWoolworthsCount===0,lines};
+ const storeTotal=sum(storePrices),guideTotal=sum(guide),staleStoreCount=storePrices.filter(x=>x.stale).length,storeComplete=!!lines.length&&storePrices.length===lines.length&&staleStoreCount===0;
+ return {retailerName:activeRetailer,total:Math.round((storeTotal+guideTotal)*100)/100,storeTotal,guideTotal,matchedCount:storePrices.length+guide.length,storeCount:storePrices.length,guideCount:guide.length,unpricedCount:unpriced.length,staleStoreCount,storeComplete,storePricesCount:storePrices.length,wooliesTotal:storeTotal,wooliesCount:storePrices.length,staleWoolworthsCount:staleStoreCount,woolworthsComplete:storeComplete,guideCount:guide.length,lineCount:lines.length,complete:!!lines.length&&!unpriced.length,lines};
 }
 function listPriceItems(){return Object.entries(D).map(([id,v])=>({id,name:id.replace(/\b\w/g,c=>c.toUpperCase()),unitLabel:v[0]==='kg'?'$/kg':v[0]==='L'?'$/L':'$/each',price:read()[id]??null}));}
 function savePriceBook(values){const x=read();Object.entries(values).forEach(([id,v])=>{if(!D[id])return;if(v==='')delete x[id];else{const n=Number(v);if(Number.isFinite(n)&&n>=0&&n<=10000)x[id]=n;}});localStorage.setItem(K,JSON.stringify(x));}
 function listReceiptIngredients(){const ix=ingredientIndex();return [...ix.map.values()].sort((a,b)=>a.localeCompare(b));}
 const allowedUnits=['g','kg','ml','L','each','can','slice','piece','bunch','head','sprig','clove','fillet','roll','wrap','loaf','pack','jar','bottle','box','portion','pinch','tsp','tbsp','cup','whole','serve'];
-function parseReceiptRows(text,purchaseDate){
+function parseReceiptRows(text,purchaseDate,retailer='Woolworths'){
  const ix=ingredientIndex(),lines=String(text||'').split(/\r?\n/).map((line,index)=>({line:line.trim(),number:index+1})).filter(x=>x.line),rows=[],errors=[];
  if(!lines.length)return {rows,errors:['Paste at least one receipt line.']};
  lines.forEach(({line,number})=>{
@@ -97,30 +97,49 @@ function parseReceiptRows(text,purchaseDate){
   if(!['pack','weight'].includes(sellingMode)){errors.push('Line '+number+': choose pack or weight as the final field.');return;}
   if(sellingMode==='weight'&&!['mass','volume'].includes(meta.group)){errors.push('Line '+number+': weight mode is only for products sold by weight or volume.');return;}
   const amount=qty*meta.factor,rate=price/amount;
-  rows.push({id:'ww-'+Date.now().toString(36)+'-'+number.toString(36)+'-'+Math.random().toString(36).slice(2,7),ingredientName,ingredientKey,productName,packQty:qty,packUnit:unitText,packPrice:price,baseGroup:meta.group,baseUnit:meta.unit,rate,rateUnit:meta.group==='mass'?'kg':meta.group==='volume'?'L':meta.unit,sellingMode,purchaseDate,createdAt:new Date(Date.now()+number).toISOString(),retailer:'Woolworths'});
+  rows.push({id:retailer.toLowerCase()+'-'+Date.now().toString(36)+'-'+number.toString(36)+'-'+Math.random().toString(36).slice(2,7),ingredientName,ingredientKey,productName,packQty:qty,packUnit:unitText,packPrice:price,baseGroup:meta.group,baseUnit:meta.unit,rate,rateUnit:meta.group==='mass'?'kg':meta.group==='volume'?'L':meta.unit,sellingMode,purchaseDate,createdAt:new Date(Date.now()+number).toISOString(),retailer});
  });
  return {rows,errors};
 }
-function importWoolworthsReceipt(text,purchaseDate){
- const parsed=parseReceiptRows(text,purchaseDate);
+function importRetailerReceipt(text,purchaseDate,retailer){
+ retailer=retailer==='Coles'?'Coles':'Woolworths';
+ const parsed=parseReceiptRows(text,purchaseDate,retailer);
  if(parsed.errors.length)return {saved:0,errors:parsed.errors};
  const old=readReceipts(),next=old.concat(parsed.rows).slice(-1000);writeReceipts(next);
  return {saved:parsed.rows.length,errors:[],entries:parsed.rows};
 }
-function listWoolworthsPrices(){
- return readReceipts().slice().sort((a,b)=>(String(b.purchaseDate||'').localeCompare(String(a.purchaseDate||'')))||(String(b.createdAt||'').localeCompare(String(a.createdAt||''))));
+function listRetailerPrices(retailer){
+ retailer=retailer==='Coles'?'Coles':'Woolworths';
+ return readReceipts().filter(x=>(x.retailer||'Woolworths')===retailer).slice().sort((a,b)=>(String(b.purchaseDate||'').localeCompare(String(a.purchaseDate||'')))||(String(b.createdAt||'').localeCompare(String(a.createdAt||''))));
 }
-function deleteWoolworthsPrice(id){writeReceipts(readReceipts().filter(x=>x.id!==id));}
-function exportWoolworthsPriceBook(){return readReceipts();}
-function importWoolworthsPriceBook(value){
+function deleteRetailerPrice(id,retailer){
+ retailer=retailer==='Coles'?'Coles':'Woolworths';
+ writeReceipts(readReceipts().filter(x=>!((x.retailer||'Woolworths')===retailer&&x.id===id)));
+}
+function exportRetailerPriceBook(retailer){
+ return listRetailerPrices(retailer);
+}
+function importRetailerPriceBook(value,retailer){
+ retailer=retailer==='Coles'?'Coles':'Woolworths';
  if(!Array.isArray(value))return;
  const clean=value.filter(x=>{
   if(!x||typeof x!=='object'||!x.ingredientKey||!x.productName||!Number.isFinite(Number(x.packQty))||Number(x.packQty)<=0||!Number.isFinite(Number(x.rate))||Number(x.rate)<=0)return false;
   const meta=unitMeta(x.packUnit);return !!meta&&meta.group===x.baseGroup&&meta.unit===x.baseUnit;
- }).map(x=>({...x,purchaseDate:/^\d{4}-\d{2}-\d{2}$/.test(String(x.purchaseDate||''))?x.purchaseDate:new Date().toISOString().slice(0,10),createdAt:x.createdAt||new Date().toISOString()})).slice(-1000);
- writeReceipts(clean);
+ }).map(x=>({...x,retailer,purchaseDate:/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.purchaseDate||''))?x.purchaseDate:new Date().toISOString().slice(0,10),createdAt:x.createdAt||new Date().toISOString()})).slice(-1000);
+ const preserved=readReceipts().filter(x=>(x.retailer||'Woolworths')!==retailer);
+ writeReceipts(preserved.concat(clean).slice(-1000));
 }
+function importWoolworthsReceipt(text,purchaseDate){return importRetailerReceipt(text,purchaseDate,'Woolworths');}
+function listWoolworthsPrices(){return listRetailerPrices('Woolworths');}
+function deleteWoolworthsPrice(id){deleteRetailerPrice(id,'Woolworths');}
+function exportWoolworthsPriceBook(){return exportRetailerPriceBook('Woolworths');}
+function importWoolworthsPriceBook(value){importRetailerPriceBook(value,'Woolworths');}
+function importColesPrices(text,purchaseDate){return importRetailerReceipt(text,purchaseDate,'Coles');}
+function listColesPrices(){return listRetailerPrices('Coles');}
+function deleteColesPrice(id){deleteRetailerPrice(id,'Coles');}
+function exportColesPriceBook(){return exportRetailerPriceBook('Coles');}
+function importColesPriceBook(value){importRetailerPriceBook(value,'Coles');}
 function better(a,b){return a&&b&&a.unpricedCount<=b.unpricedCount&&(a.unpricedCount<b.unpricedCount?a.total<=b.total+.005:a.total<b.total-.005);}
 function optimisePlan(plan,slots,candidates,locked,evaluate,passes=2){const next={...plan},lock=new Set(locked||[]),before=evaluate(next);let cur=before;for(let p=0;p<passes;p++){let changed=false;for(const slot of slots){if(!slot||lock.has(slot.key)||!next[slot.key])continue;let best=next[slot.key],score=cur;for(const c of candidates[slot.type]||[]){if(c.id===best||Object.entries(next).some(([k,id])=>k!==slot.key&&k.endsWith('|'+slot.type)&&id===c.id))continue;const test=evaluate({...next,[slot.key]:c.id});if(better(test,score)){best=c.id;score=test;}}if(best!==next[slot.key]){next[slot.key]=best;cur=score;changed=true;}}if(!changed)break;}const changes=slots.filter(x=>x&&plan[x.key]!==next[x.key]).map(x=>({key:x.key,type:x.type,from:plan[x.key],to:next[x.key]}));const after=evaluate(next);return {plan:next,before,after,changes,complete:after.complete};}
-window.MEZELLO_PRICING={estimate,estimateItem,setRetailer:name=>{activeRetailer=String(name||'Woolworths').toLowerCase().includes('woolworths')?'Woolworths':'Guide estimates';},optimisePlan,listPriceItems,savePriceBook,exportPriceBook:()=>read(),importPriceBook:value=>{if(!value||typeof value!=='object'||Array.isArray(value))return;const clean={};Object.entries(value).forEach(([id,v])=>{const n=Number(v);if(D[id]&&Number.isFinite(n)&&n>=0&&n<=10000)clean[id]=n;});localStorage.setItem(K,JSON.stringify(clean));},listReceiptIngredients,listWoolworthsPrices,importWoolworthsReceipt,deleteWoolworthsPrice,exportWoolworthsPriceBook,importWoolworthsPriceBook,hasKey:()=>true,status:()=>({connected:true}),clearPriceCache:()=>{}};
+window.MEZELLO_PRICING={estimate,estimateItem,setRetailer:name=>{const n=String(name||'').trim().toLowerCase();activeRetailer=n==='coles'?'Coles':n==='woolworths'?'Woolworths':'Guide estimates';},optimisePlan,listPriceItems,savePriceBook,exportPriceBook:()=>read(),importPriceBook:value=>{if(!value||typeof value!=='object'||Array.isArray(value))return;const clean={};Object.entries(value).forEach(([id,v])=>{const n=Number(v);if(D[id]&&Number.isFinite(n)&&n>=0&&n<=10000)clean[id]=n;});localStorage.setItem(K,JSON.stringify(clean));},listReceiptIngredients,listRetailerPrices,importRetailerReceipt,deleteRetailerPrice,exportRetailerPriceBook,importRetailerPriceBook,listWoolworthsPrices,importWoolworthsReceipt,deleteWoolworthsPrice,exportWoolworthsPriceBook,importWoolworthsPriceBook,listColesPrices,importColesPrices,deleteColesPrice,exportColesPriceBook,importColesPriceBook,hasKey:()=>true,status:()=>({connected:true}),clearPriceCache:()=>{}};
 })();
