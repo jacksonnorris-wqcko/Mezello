@@ -549,9 +549,12 @@ function handleClick(e){
  else if(a==='toggle-lock'){const key=b.dataset.date+'|'+b.dataset.type;if(state.mealLocks.includes(key)){state.mealLocks=state.mealLocks.filter(x=>x!==key);showToast('Meal unlocked.');}else if(state.plan[key]){state.mealLocks.push(key);showToast('Meal locked in place.');}state.mealLocks=[...new Set(state.mealLocks)];save();render();}
  else if(a==='repeat-week')repeatCurrentWeek();
  else if(a==='edit-local-prices')openLocalPriceBook();
- else if(a==='add-woolworths-receipt')openWoolworthsReceiptModal();
- else if(a==='view-woolworths-prices')openWoolworthsPriceBookModal();
- else if(a==='delete-woolworths-price'){window.MEZELLO_PRICING.deleteWoolworthsPrice(b.dataset.id);openWoolworthsPriceBookModal();render();}
+ else if(a==='add-retailer-prices')openRetailerPriceModal(b.dataset.retailer||state.supermarket||'Coles');
+ else if(a==='view-retailer-prices')openRetailerPriceBookModal(b.dataset.retailer||state.supermarket||'Coles');
+ else if(a==='delete-retailer-price'){const retailer=b.dataset.retailer||state.supermarket||'Coles';window.MEZELLO_PRICING.deleteRetailerPrice(b.dataset.id,retailer);openRetailerPriceBookModal(retailer);render();}
+ else if(a==='add-woolworths-receipt')openRetailerPriceModal('Woolworths');
+ else if(a==='view-woolworths-prices')openRetailerPriceBookModal('Woolworths');
+ else if(a==='delete-woolworths-price'){window.MEZELLO_PRICING.deleteWoolworthsPrice(b.dataset.id);openRetailerPriceBookModal('Woolworths');render();}
  else if(a==='optimise-budget')optimiseCurrentWeekForBudget();
  else if(a==='filter-recipes'){recipeFilter=b.dataset.filter;render();}
  else if(a==='filter-meal-type'){recipeMealFilter=b.dataset.filter;render();}
@@ -570,6 +573,7 @@ function handleClick(e){
 }
 document.addEventListener('click',handleClick);
 document.addEventListener('submit',e=>{
+ if(e.target.id==='retailer-price-form'){e.preventDefault();const d=new FormData(e.target),retailer=d.get('retailer')==='Woolworths'?'Woolworths':'Coles',result=window.MEZELLO_PRICING.importRetailerReceipt(d.get('lines'),d.get('purchaseDate'),retailer);if(result.errors.length){showToast(result.errors[0]);return;}state.supermarket=retailer;save();closeModal();render();showToast(result.saved+' '+retailer+' prices saved on this device.');}
  if(e.target.id==='woolworths-receipt-form'){e.preventDefault();const d=new FormData(e.target),result=window.MEZELLO_PRICING.importWoolworthsReceipt(d.get('lines'),d.get('purchaseDate'));if(result.errors.length){showToast(result.errors[0]);return;}state.supermarket='Woolworths';save();closeModal();render();showToast(result.saved+' Woolworths receipt prices saved on this device.');}
  if(e.target.id==='price-book-form'){e.preventDefault();const v={};new FormData(e.target).forEach((x,k)=>v[k]=x);window.MEZELLO_PRICING.savePriceBook(v);closeModal();render();showToast('Local grocery prices saved.');}
  if(e.target.id==='meal-form'){e.preventDefault();submitMeal(e.target);}
