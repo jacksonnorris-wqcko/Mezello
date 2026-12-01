@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const K='mezello-local-price-book-v1',R='mezello-woolworths-receipt-prices-v1';
+const K='mezello-local-price-book-v1',R='mezello-woolworths-receipt-prices-v1',COLES_CATALOGUE_IMPORTS='mezello-coles-catalogue-imports-v1';
 try{localStorage.removeItem('mezello-apish-key-v1');localStorage.removeItem('mezello-price-cache-v1');}catch(e){}
 const D={
 'chicken breast':['kg',13.5,['chicken','breast']],'beef mince':['kg',15.5,['beef','mince']],'pork mince':['kg',14.5,['pork','mince']],'salmon':['kg',29,['salmon']],'fish':['kg',22,['fish']],'eggs':['each',.65,['egg']],'milk':['L',2.2,['milk']],'cheese':['kg',13,['cheese','cheddar','mozzarella']],'parmesan':['kg',24,['parmesan']],'butter':['kg',12,['butter']],'yoghurt':['kg',6.5,['yoghurt','yogurt']],'cream':['L',7,['cream']],'pasta':['kg',3.2,['pasta','spaghetti','penne']],'rice':['kg',3.5,['rice']],'bread':['each',3.5,['bread','loaf']],'flour':['kg',2.2,['flour']],'oats':['kg',3.8,['oats']],'potato':['kg',3.5,['potato']],'carrot':['kg',2.5,['carrot']],'onion':['kg',3.5,['onion']],'tomato':['kg',6,['tomato']],'capsicum':['kg',9,['capsicum']],'broccoli':['kg',5,['broccoli']],'spinach':['kg',15,['spinach']],'lettuce':['each',3.5,['lettuce']],'mushroom':['kg',12,['mushroom']],'zucchini':['kg',6,['zucchini']],'cucumber':['each',2,['cucumber']],'avocado':['each',2.5,['avocado']],'banana':['kg',4,['banana']],'apple':['kg',5,['apple']],'lemon':['each',.9,['lemon']],'garlic':['each',.6,['garlic']],'ginger':['kg',18,['ginger']],'olive oil':['L',12,['olive oil']],'coconut milk':['L',4.5,['coconut milk']],'beans':['kg',5,['beans','bean']],'chickpeas':['kg',5,['chickpea']],'lentils':['kg',5,['lentil']],'sugar':['kg',2.5,['sugar']],'honey':['kg',10,['honey']],'soy sauce':['L',5,['soy sauce']],'stock':['L',2.5,['stock','broth']],'herbs':['each',2.5,['parsley','basil','coriander','herb']],'spices':['each',2,['paprika','cumin','curry','oregano','chilli']],'tortillas':['each',.45,['tortilla','wrap']],'bacon':['kg',18,['bacon']],'sausages':['kg',12,['sausage']],'prawns':['kg',24,['prawn']],'peas':['kg',4.5,['peas']],'corn':['kg',4.5,['corn']],'berries':['kg',18,['berry','strawberry','blueberry']],'orange':['kg',4,['orange']],'mango':['each',2.5,['mango']]
@@ -33,10 +33,12 @@ function ingredientIndex(){
  }));
  return {map,units};
 }
+function localDateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function priceRecordFor(item){
  const ix=ingredientIndex(),key=norm(item.name),m=unitMeta(item.unit);
  if(!m||!['Coles','Woolworths'].includes(activeRetailer))return null;
- const matches=readReceipts().filter(x=>(x.retailer||'Woolworths')===activeRetailer&&x.ingredientKey===key&&x.baseGroup===m.group&&x.baseUnit===m.unit);
+ const today=localDateKey();
+ const matches=readReceipts().filter(x=>(x.retailer||'Woolworths')===activeRetailer&&x.ingredientKey===key&&x.baseGroup===m.group&&x.baseUnit===m.unit&&String(x.effectiveFrom||x.purchaseDate||'0000-00-00')<=today);
  if(!matches.length)return null;
  matches.sort((a,b)=>(String(b.purchaseDate||'').localeCompare(String(a.purchaseDate||'')))||(String(b.createdAt||'').localeCompare(String(a.createdAt||''))));
  return matches[0];
@@ -60,11 +62,11 @@ function estimateItem(i){
  const record=['Coles','Woolworths'].includes(activeRetailer)?priceRecordFor(i):null;
  if(record&&meta){
   const days=Math.max(0,Math.floor((Date.now()-new Date((record.purchaseDate||record.createdAt).slice(0,10)+'T12:00:00').getTime())/86400000));
-  const stale=days>60,packMeta=unitMeta(record.packUnit),requiredBase=qty*meta.factor,receiptPackBase=Number(record.packQty)*(packMeta?packMeta.factor:1);
+  const today=localDateKey(),promoExpired=!!(record.promoEndDate&&today>record.promoEndDate),stale=days>60||promoExpired,packMeta=unitMeta(record.packUnit),requiredBase=qty*meta.factor,receiptPackBase=Number(record.packQty)*(packMeta?packMeta.factor:1);
   const sellingMode=record.sellingMode==='weight'?'weight':'pack';
   const packsRequired=sellingMode==='weight'?1:Math.max(1,Math.ceil((requiredBase-1e-9)/receiptPackBase));
   const lineTotal=Math.round((sellingMode==='weight'?requiredBase*Number(record.rate):packsRequired*Number(record.packPrice))*100)/100;
-  return {status:'matched',name:i.name,productName:record.productName,productSize:'per '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:activeRetailer.toLowerCase(),priceSourceLabel:activeRetailer+' recorded price',retailer:activeRetailer,purchaseDate:record.purchaseDate,daysOld:days,stale,packLabel:record.packQty+' '+record.packUnit,sellingMode,packsRequired,packPrice:Number(record.packPrice),recordId:record.id};
+  return {status:'matched',name:i.name,productName:record.productName,productSize:'per '+record.rateUnit,price:Number(record.rate),lineTotal,url:'',priceSource:activeRetailer.toLowerCase(),priceSourceLabel:record.sourceLabel||activeRetailer+' recorded price',retailer:activeRetailer,purchaseDate:record.purchaseDate,daysOld:days,stale,promoExpired,promoEndDate:record.promoEndDate||null,effectiveFrom:record.effectiveFrom||null,sourceType:record.sourceType||'manual',catalogueTitle:record.catalogueTitle||null,catalogueUrl:record.catalogueUrl||null,cataloguePage:record.cataloguePage||null,region:record.region||null,storeScopeNote:record.storeScopeNote||null,offerType:record.offerType||null,packLabel:record.packQty+' '+record.packUnit,sellingMode,packsRequired,packPrice:Number(record.packPrice),recordId:record.id};
  }
  return estimateGuideItem(i);
 }
@@ -139,7 +141,29 @@ function listColesPrices(){return listRetailerPrices('Coles');}
 function deleteColesPrice(id){deleteRetailerPrice(id,'Coles');}
 function exportColesPriceBook(){return exportRetailerPriceBook('Coles');}
 function importColesPriceBook(value){importRetailerPriceBook(value,'Coles');}
+function readImportedColesCatalogues(){try{const value=JSON.parse(localStorage.getItem(COLES_CATALOGUE_IMPORTS)||'[]');return Array.isArray(value)?value:[];}catch(error){return [];}}
+function importColesCatalogue(catalogue){
+ if(!catalogue||!catalogue.id||!Array.isArray(catalogue.products))return {saved:0,errors:['Catalogue data is missing or invalid.']};
+ const imported=readImportedColesCatalogues();if(imported.includes(catalogue.id))return {saved:0,alreadyImported:true,errors:[]};
+ const ix=ingredientIndex(),rows=[],errors=[];
+ catalogue.products.forEach((product,index)=>{
+  const ingredientKey=norm(product.ingredientName),ingredientName=ix.map.get(ingredientKey),qty=Number(product.packQty),price=Number(product.packPrice),meta=unitMeta(product.packUnit);
+  if(!ingredientName||!meta||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<=0){errors.push('Skipped invalid catalogue line '+(index+1));return;}
+  const supported=(ix.units.get(ingredientKey)||[]).some(x=>x.group===meta.group&&x.unit===meta.unit);if(!supported){errors.push('Skipped unmatched ingredient '+product.ingredientName);return;}
+  const now=new Date().toISOString(),amount=qty*meta.factor;
+  rows.push({id:'coles-catalogue-'+catalogue.id+'-'+index,ingredientName,ingredientKey,productName:product.productName,packQty:qty,packUnit:product.packUnit,packPrice:price,baseGroup:meta.group,baseUnit:meta.unit,rate:price/amount,rateUnit:meta.group==='mass'?'kg':meta.group==='volume'?'L':meta.unit,sellingMode:product.sellingMode==='weight'?'weight':'pack',purchaseDate:catalogue.startDate,createdAt:now,retailer:'Coles',sourceType:'catalogue',sourceLabel:'Coles NSW Metro catalogue',catalogueId:catalogue.id,catalogueTitle:catalogue.title,catalogueUrl:catalogue.sourceUrl,cataloguePage:product.page||null,catalogueRef:catalogue.sourceRef,region:catalogue.region,storeLabel:catalogue.storeLabel,storeScopeNote:catalogue.storeScopeNote,effectiveFrom:catalogue.startDate,promoEndDate:product.promoEndDate||null,offerType:product.offerType||'catalogue',offerNote:product.note||''});
+ });
+ const existing=readReceipts().filter(x=>!rows.some(row=>row.id===x.id));writeReceipts(existing.concat(rows).slice(-1000));
+ imported.push(catalogue.id);try{localStorage.setItem(COLES_CATALOGUE_IMPORTS,JSON.stringify(imported.slice(-100)));}catch(error){}
+ return {saved:rows.length,errors};
+}
+function colesCatalogueStatus(){
+ const c=window.MEZELLO_COLES_CATALOGUE;if(!c)return null;
+ const entries=listRetailerPrices('Coles').filter(x=>x.catalogueId===c.id),today=localDateKey();
+ return {id:c.id,title:c.title,region:c.region,startDate:c.startDate,endDate:c.endDate,sourceUrl:c.sourceUrl,sourceRef:c.sourceRef,storeLabel:c.storeLabel,storeScopeNote:c.storeScopeNote,productCount:c.products.length,importedCount:entries.length,startsInFuture:today<c.startDate,ended:today>c.endDate};
+}
+if(window.MEZELLO_COLES_CATALOGUE)importColesCatalogue(window.MEZELLO_COLES_CATALOGUE);
 function better(a,b){return a&&b&&a.unpricedCount<=b.unpricedCount&&(a.unpricedCount<b.unpricedCount?a.total<=b.total+.005:a.total<b.total-.005);}
 function optimisePlan(plan,slots,candidates,locked,evaluate,passes=2){const next={...plan},lock=new Set(locked||[]),before=evaluate(next);let cur=before;for(let p=0;p<passes;p++){let changed=false;for(const slot of slots){if(!slot||lock.has(slot.key)||!next[slot.key])continue;let best=next[slot.key],score=cur;for(const c of candidates[slot.type]||[]){if(c.id===best||Object.entries(next).some(([k,id])=>k!==slot.key&&k.endsWith('|'+slot.type)&&id===c.id))continue;const test=evaluate({...next,[slot.key]:c.id});if(better(test,score)){best=c.id;score=test;}}if(best!==next[slot.key]){next[slot.key]=best;cur=score;changed=true;}}if(!changed)break;}const changes=slots.filter(x=>x&&plan[x.key]!==next[x.key]).map(x=>({key:x.key,type:x.type,from:plan[x.key],to:next[x.key]}));const after=evaluate(next);return {plan:next,before,after,changes,complete:after.complete};}
-window.MEZELLO_PRICING={estimate,estimateItem,setRetailer:name=>{const n=String(name||'').trim().toLowerCase();activeRetailer=n==='coles'?'Coles':n==='woolworths'?'Woolworths':'Guide estimates';},optimisePlan,listPriceItems,savePriceBook,exportPriceBook:()=>read(),importPriceBook:value=>{if(!value||typeof value!=='object'||Array.isArray(value))return;const clean={};Object.entries(value).forEach(([id,v])=>{const n=Number(v);if(D[id]&&Number.isFinite(n)&&n>=0&&n<=10000)clean[id]=n;});localStorage.setItem(K,JSON.stringify(clean));},listReceiptIngredients,listRetailerPrices,importRetailerReceipt,deleteRetailerPrice,exportRetailerPriceBook,importRetailerPriceBook,listWoolworthsPrices,importWoolworthsReceipt,deleteWoolworthsPrice,exportWoolworthsPriceBook,importWoolworthsPriceBook,listColesPrices,importColesPrices,deleteColesPrice,exportColesPriceBook,importColesPriceBook,hasKey:()=>true,status:()=>({connected:true}),clearPriceCache:()=>{}};
+window.MEZELLO_PRICING={estimate,estimateItem,setRetailer:name=>{const n=String(name||'').trim().toLowerCase();activeRetailer=n==='coles'?'Coles':n==='woolworths'?'Woolworths':'Guide estimates';},optimisePlan,listPriceItems,savePriceBook,exportPriceBook:()=>read(),importPriceBook:value=>{if(!value||typeof value!=='object'||Array.isArray(value))return;const clean={};Object.entries(value).forEach(([id,v])=>{const n=Number(v);if(D[id]&&Number.isFinite(n)&&n>=0&&n<=10000)clean[id]=n;});localStorage.setItem(K,JSON.stringify(clean));},listReceiptIngredients,listRetailerPrices,importRetailerReceipt,deleteRetailerPrice,exportRetailerPriceBook,importRetailerPriceBook,listWoolworthsPrices,importWoolworthsReceipt,deleteWoolworthsPrice,exportWoolworthsPriceBook,importWoolworthsPriceBook,listColesPrices,importColesPrices,deleteColesPrice,exportColesPriceBook,importColesPriceBook,importColesCatalogue,colesCatalogueStatus,hasKey:()=>true,status:()=>({connected:true}),clearPriceCache:()=>{}};
 })();
