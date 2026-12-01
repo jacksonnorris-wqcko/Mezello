@@ -188,3 +188,45 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .woolies-price-row-end{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .price-source-note{line-height:1.5}
 @media(max-width:360px){.woolies-price-actions .inline-actions{grid-template-columns:1fr}.woolies-price-row-end{flex-direction:column;align-items:flex-end}}
+
+
+/* Full-week meal review and per-meal swaps */
+.plan-view-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 15px;border:1px solid var(--line);border-radius:13px;background:#f0ecdf}
+.plan-view-toggle button{min-height:39px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.plan-view-toggle button.active{background:var(--deep);color:var(--cream);box-shadow:0 3px 8px rgba(62,75,50,.12)}
+.week-overview-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0 13px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fffdf7}
+.week-overview-summary h2{font-size:21px;margin:0 0 4px}
+.week-overview-summary p:not(.eyebrow){font-size:11px;color:var(--muted);margin:0}
+.week-summary-actions{flex:0 0 auto}
+.week-overview-list{display:grid;gap:11px}
+.week-overview-day{padding:12px;border:1px solid var(--line);border-radius:17px;background:#f9f6ed}
+.week-overview-day-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 1px 10px}
+.week-overview-day-heading div{display:flex;align-items:baseline;gap:8px;min-width:0}
+.week-overview-day-heading span{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--deep)}
+.week-overview-day-heading strong{font-size:11px;color:var(--muted)}
+.week-overview-day-heading>small{font-size:10px;font-weight:700;color:var(--olive);white-space:nowrap}
+.week-overview-meals{display:grid;gap:8px}
+.week-meal-card{display:grid;gap:8px;min-width:0;padding:9px;border:1px solid rgba(62,75,50,.11);border-radius:13px;background:#fffdf8}
+.week-meal-main{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-width:0;padding:0;border:0;background:transparent;text-align:left;color:var(--ink)}
+.week-meal-photo,.week-meal-photo img{display:block;width:66px;height:66px;border-radius:10px;overflow:hidden;background:var(--stone)}
+.week-meal-photo img{object-fit:cover}
+.week-meal-copy{display:grid;gap:3px;min-width:0}
+.week-meal-type{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--terracotta)}
+.week-meal-copy strong{font-family:var(--serif);font-size:15px;line-height:1.15;color:var(--deep);overflow-wrap:anywhere}
+.week-meal-copy small{font-size:10px;color:var(--muted)}
+.week-meal-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:7px}
+.week-meal-actions button{min-height:35px;min-width:0;padding:0 9px;font-size:10px}
+.week-meal-actions button:disabled,.slot-actions button:disabled{opacity:.45;cursor:not-allowed}
+.week-meal-actions .locked-meal{background:#e8ecdd;color:var(--olive);border-color:rgba(62,75,50,.18)}
+.week-remove-btn{border-color:transparent}
+.week-meal-empty{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:9px 10px;border:1px dashed rgba(75,85,56,.23);border-radius:12px;background:rgba(255,253,248,.58)}
+.week-meal-empty-label{justify-self:start;font-size:10px;color:var(--muted)}
+.week-meal-empty .week-meal-type{grid-column:1/-1}
+.week-overview-footer{display:grid;gap:10px;margin:15px 0 5px}
+.week-overview-footer>span{font-size:10px;line-height:1.4;color:var(--muted);text-align:center}
+@media(min-width:430px){
+ .week-overview-day{padding:14px}
+ .week-meal-card{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .week-meal-actions{display:flex;align-items:center}
+ .week-meal-actions button{padding:0 10px}
+}
