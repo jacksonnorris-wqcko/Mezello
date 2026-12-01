@@ -173,7 +173,7 @@ The optimiser uses a limited candidate pool and a two-pass greedy search; it doe
 ## Version 0.7.4 — Coles NSW Metro catalogue import
 
 - Bundles a curated set of Coles NSW Metro catalogue prices dated 2–8 December 2026 and imports them into the local Coles price book on first launch.
-- The initial mapped products include chicken breast, free-range eggs, feta, balsamic vinegar, white potatoes, peanut butter and jasmine rice.
+- The initial mapped products include chicken breast, free-range eggs, feta, balsamic vinegar, white potatoes, peanut butter, jasmine rice and muesli.
 - Fixed packs use whole-pack rounding; chicken breast is priced by weight.
 - Prices include the catalogue start date, promotion end date where applicable, source document, page and region.
 - Future-dated offers are not applied before their start date. Expired specials are flagged and cannot verify a basket as within budget.
