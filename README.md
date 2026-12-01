@@ -2,7 +2,7 @@
 
 **Plan • Cook • Shop**
 
-Mezello is an iPhone-first meal planning and grocery companion. Version **0.7.1** includes a local Woolworths receipt-based price book alongside the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
+Mezello is an iPhone-first meal planning and grocery companion. Version **0.7.2** includes a local Woolworths receipt-based price book alongside the expanded recipe library in a responsive, installable Progressive Web App built around the approved olive-and-cream visual identity.
 
 ## Version 0.0.1 includes
 
@@ -149,3 +149,12 @@ The optimiser uses a limited candidate pool and a two-pass greedy search; it doe
 - Added a weighed-item mode for loose produce or other variable-weight goods; these use the per-kg or per-litre rate proportionally.
 - Flags receipt prices older than 60 days. Stale prices remain visible as a reference but cannot make the Woolworths budget result appear verified.
 - Makes pack-versus-weighed pricing explicit in receipt entry and shopping-list line details.
+
+
+## Version 0.7.2 — Weekly meal review and quick swaps
+
+- After building a week, the planner opens a seven-day overview showing planned breakfasts, lunches and dinners together.
+- Each meal card shows its own recipe photo, cook time and level, with individual Change, Lock/Unlock and Remove controls.
+- Change opens a photo-led recipe picker with search across recipe names, descriptions and ingredients. Tapping a replacement immediately changes only that meal slot.
+- Empty meal slots can be filled from the weekly overview without rebuilding the week.
+- A Day view remains available for the previous focused day-by-day planner. Shopping-list quantities and budget estimates recalculate after each individual meal change.
