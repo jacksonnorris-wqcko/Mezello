@@ -366,17 +366,29 @@ function submitBudgetPlan(form){
  render();
  showToast(assignments.length+' meals planned. Shopping list refreshed with '+refreshedItems.length+' items.');
 }
+function renderSwapChoices(date,type,query=''){
+ const currentId=state.plan[date+'|'+type],q=String(query||'').trim().toLowerCase();
+ const available=eligibleRecipes(type).filter(r=>r.id!==currentId).filter(r=>!q||(r.name+' '+r.desc+' '+r.ingredients.map(x=>x[0]).join(' ')).toLowerCase().includes(q));
+ if(!available.length)return '<div class="swap-empty-state">No matching '+type.toLowerCase()+' recipes. Try another search.</div>';
+ return available.map(r=>'<button class="swap-choice" type="button" data-action="quick-swap-meal" data-date="'+date+'" data-type="'+type+'" data-recipe-id="'+r.id+'">'+image(r.image,r.name,'swap-choice-photo')+'<span class="swap-choice-copy"><strong>'+esc(r.name)+'</strong><small>'+r.time+' min · '+esc(r.level)+'</small></span><span class="swap-choice-arrow">›</span></button>').join('');
+}
 function openSwapMealModal(date,type){
  const currentId=state.plan[date+'|'+type],key=date+'|'+type;
- if(state.mealLocks.includes(key)){showToast('Unlock this meal before swapping it.');return;}
- const available=eligibleRecipes(type);
- if(!available.length){showToast('No '+type.toLowerCase()+' recipes match your current dietary settings and exclusions.');return;}
- openModal(modalTop('Swap '+type.toLowerCase())+'<p class="subtle">Choose another matching recipe. The shopping list will recalculate when you save.</p><form id="swap-meal-form" data-date="'+date+'" data-type="'+type+'"><div class="form-field"><label for="swap-recipe">Replace with</label><select id="swap-recipe" name="recipe">'+available.map(r=>'<option value="'+r.id+'" '+(r.id===currentId?'selected':'')+'>'+esc(r.name)+' · '+r.time+' min</option>').join('')+'</select></div><button class="primary-btn btn-full" type="submit">Swap meal and update list</button></form>');
+ if(state.mealLocks.includes(key)){showToast('Unlock this meal before changing it.');return;}
+ const available=eligibleRecipes(type).filter(r=>r.id!==currentId);
+ if(!available.length){showToast('No alternative '+type.toLowerCase()+' recipes match your current dietary settings and exclusions.');return;}
+ const current=recipeById(currentId);
+ openModal(modalTop('Change '+type.toLowerCase())+
+ '<p class="subtle">Choose another recipe for '+weekday(date,false)+'. Only this meal will change; the rest of your week stays as it is.</p>'+
+ (current?'<div class="swap-current-meal">'+image(current.image,current.name)+'<span><small>REPLACING</small><strong>'+esc(current.name)+'</strong></span></div>':'')+
+ '<div class="form-field swap-search-field"><label for="swap-recipe-search">Find another '+type.toLowerCase()+'</label><input id="swap-recipe-search" type="search" placeholder="Search recipes or ingredients" autocomplete="off"></div>'+
+ '<div class="swap-picker-heading"><strong>'+available.length+' alternatives</strong><small>Tap a meal to swap it straight in</small></div>'+
+ '<div class="swap-choice-list" id="swap-recipe-grid" data-date="'+date+'" data-type="'+type+'">'+renderSwapChoices(date,type,'')+'</div>');
 }
-function submitSwapMeal(form){
- const date=form.dataset.date,type=form.dataset.type,key=date+'|'+type,data=new FormData(form),id=String(data.get('recipe')||''),recipe=recipeById(id);
- if(state.mealLocks.includes(key)){showToast('Unlock this meal before swapping it.');return;}
- if(!recipe||recipe.mealType!==type||!eligibleRecipes(type).some(r=>r.id===id)){showToast('Choose a recipe matching this meal type and your preferences.');return;}
+function applyMealSwap(date,type,id){
+ const key=date+'|'+type,recipe=recipeById(id);
+ if(state.mealLocks.includes(key)){showToast('Unlock this meal before changing it.');return;}
+ if(!recipe||recipe.mealType!==type||!eligibleRecipes(type).some(r=>r.id===id)||id===state.plan[key]){showToast('Choose a different recipe matching this meal type and your preferences.');return;}
  state.plan[key]=id;
  state.checked={};
  if(state.lastGeneratedPlan&&state.lastGeneratedPlan.weekStart===state.weekStart){
@@ -385,7 +397,11 @@ function submitSwapMeal(form){
  }
  const refreshedItems=shoppingItems();
  save();closeModal();render();
- showToast('Meal swapped. Shopping list refreshed to '+refreshedItems.length+' items.');
+ showToast(recipe.name+' added. The rest of your week is unchanged; shopping list updated to '+refreshedItems.length+' items.');
+}
+function submitSwapMeal(form){
+ const data=new FormData(form);
+ applyMealSwap(form.dataset.date,form.dataset.type,String(data.get('recipe')||''));
 }
 function openMealModal(date,type,recipeId){
  const d=date||activeDate,t=type||'Dinner',available=recipes.filter(r=>r.mealType===t);
@@ -513,6 +529,7 @@ function handleClick(e){
  else if(a==='shift-week'){state.weekStart=addDays(state.weekStart,Number(b.dataset.direction)*7);activeDate=state.weekStart;save();render();}
  else if(a==='add-meal')openMealModal(b.dataset.date||activeDate,b.dataset.type||'Dinner');
  else if(a==='swap-meal')openSwapMealModal(b.dataset.date,b.dataset.type||'Dinner');
+ else if(a==='quick-swap-meal')applyMealSwap(b.dataset.date,b.dataset.type,b.dataset.recipeId);
  else if(a==='configure-budget-plan')openBudgetPlanModal();
  else if(a==='remove-meal'){const key=b.dataset.date+'|'+b.dataset.type;if(state.mealLocks.includes(key)){showToast('Unlock this meal before removing it.');return;}delete state.plan[key];state.checked={};save();render();showToast('Meal removed. Shopping list updated.');}
  else if(a==='toggle-lock'){const key=b.dataset.date+'|'+b.dataset.type;if(state.mealLocks.includes(key)){state.mealLocks=state.mealLocks.filter(x=>x!==key);showToast('Meal unlocked.');}else if(state.plan[key]){state.mealLocks.push(key);showToast('Meal locked in place.');}state.mealLocks=[...new Set(state.mealLocks)];save();render();}
@@ -547,7 +564,7 @@ document.addEventListener('submit',e=>{
  if(e.target.id==='budget-plan-form'){e.preventDefault();submitBudgetPlan(e.target);}
  if(e.target.id==='swap-meal-form'){e.preventDefault();submitSwapMeal(e.target);}
 });
-document.addEventListener('input',e=>{if(e.target.id==='recipe-search'){searchQuery=e.target.value;const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}});
+document.addEventListener('input',e=>{if(e.target.id==='swap-recipe-search'){const grid=document.getElementById('swap-recipe-grid');if(grid)grid.innerHTML=renderSwapChoices(grid.dataset.date,grid.dataset.type,e.target.value);return;}if(e.target.id==='recipe-search'){searchQuery=e.target.value;const grid=document.getElementById('recipe-grid');if(grid)grid.innerHTML=renderRecipeGrid(filteredRecipes());}});
 document.addEventListener('change',e=>{
  if(e.target.dataset.checkKey){state.checked[e.target.dataset.checkKey]=e.target.checked;save();render();}
  if(e.target.id==='adults'||e.target.id==='children'){state.household[e.target.id]=Math.max(0,Math.min(20,Number(e.target.value)||0));save();render();showToast('Household updated.');}
